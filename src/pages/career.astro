@@ -1,0 +1,228 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { curriculum } from '../data/curriculum';
+
+const BASE = '/basis-tutorials';
+---
+
+<Layout title="Career Path | BASIS Tutorials" description="Plan your SAP BASIS career with our structured roadmap. From junior admin to principal architect.">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12">
+    <!-- Header -->
+    <div class="mb-12 animate-fade-in">
+      <nav class="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400 mb-4" aria-label="Breadcrumb">
+        <a href={`${BASE}/`} class="hover:text-primary-600 dark:hover:text-primary-400">Home</a>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+        <span class="text-slate-900 dark:text-white font-medium">Career Path</span>
+      </nav>
+      <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mb-2">Your BASIS Career Roadmap</h1>
+      <p class="text-slate-600 dark:text-slate-400 text-lg max-w-2xl">
+        Structured progression from Junior BASIS Admin to Principal Architect. Track milestones, certifications, and salary benchmarks.
+      </p>
+    </div>
+
+    <!-- Career Levels -->
+    <div class="space-y-8 mb-16">
+      {[
+        {
+          level: 'Junior BASIS Administrator',
+          years: '0-2',
+          salary: '$55k-75k',
+          color: 'emerald',
+          icon: '🌱',
+          skills: ['System start/stop', 'Client administration', 'User management (SU01/PFCG)', 'Basic monitoring (SM50/SM66)', 'Job scheduling (SM36/SM37)', 'Spool administration'],
+          certifications: ['SAP Certified Associate - System Administration (C_TADM_23)'],
+          nextSteps: ['Complete Level 1 & 2 curriculum', 'Get hands-on with sandbox', 'Join BASIS community forums'],
+        },
+        {
+          level: 'BASIS Administrator',
+          years: '2-4',
+          salary: '$75k-100k',
+          color: 'blue',
+          icon: '⚙️',
+          skills: ['Transport management (STMS)', 'Client copy/export/import', 'Performance analysis (ST03/ST05)', 'Memory/buffer tuning (ST02)', 'Database admin basics', 'ICM/Web Dispatcher config'],
+          certifications: ['SAP Certified Associate - System Administration', 'SAP Certified Associate - HANA Administration'],
+          nextSteps: ['Complete Level 3 & 4 curriculum', 'Lead small projects', 'Start automation scripting'],
+        },
+        {
+          level: 'Senior BASIS Consultant',
+          years: '4-7',
+          salary: '$100k-135k',
+          color: 'purple',
+          icon: '🚀',
+          skills: ['Advanced performance tuning', 'HA/DR architecture & implementation', 'Security hardening & compliance', 'ChaRM & change management', 'Upgrade & migration (SUM/DMO)', 'SAP HANA System Replication'],
+          certifications: ['SAP Certified Professional - System Administration', 'SAP Certified Specialist - HANA', 'Cloud provider certs (AWS/Azure/GCP)'],
+          nextSteps: ['Complete Level 5 & 6 curriculum', 'Mentor junior admins', 'Specialize in HA/DR or Security'],
+        },
+        {
+          level: 'Lead BASIS Architect',
+          years: '7-10',
+          salary: '$135k-170k',
+          color: 'orange',
+          icon: '🏗️',
+          skills: ['Enterprise landscape design', 'Cloud migration strategy', 'Automation & IaC (Terraform/Ansible)', 'Containerization (K8s/Kyma)', 'Observability stack (Prometheus/Grafana)', 'Cost optimization & FinOps'],
+          certifications: ['SAP Certified Architect', 'TOGAF', 'Cloud Architect certs', 'CKA/CKAD'],
+          nextSteps: ['Complete Level 7 curriculum', 'Lead transformation programs', 'Contribute to community'],
+        },
+        {
+          level: 'Principal BASIS Architect',
+          years: '10+',
+          salary: '$170k-220k+',
+          color: 'red',
+          icon: '👑',
+          skills: ['Strategic technology roadmap', 'Multi-cloud/hybrid architecture', 'AI/ML in operations (AIOps)', 'Organizational transformation', 'Vendor management & strategy', 'Thought leadership'],
+          certifications: ['SAP Certified Master Architect', 'Fellow-level certifications', 'Industry recognition'],
+          nextSteps: ['Define industry standards', 'Speak at conferences', 'Build next-gen platforms'],
+        },
+      ].map((career, index) => (
+        <article class="relative group bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden transition-all duration-300 hover:border-{career.color}-300 dark:hover:border-{career.color}-700 hover:shadow-xl animate-slide-up" style={`animation-delay: ${index * 100}ms`}>
+          <div class="absolute top-0 right-0 w-48 h-48 bg-gradient-to-bl from-{career.color}-500/10 to-transparent rounded-bl-3xl" aria-hidden="true"></div>
+          <div class="relative p-6 sm:p-8">
+            <div class="flex items-start gap-4 mb-6">
+              <div class="flex-shrink-0 w-16 h-16 rounded-2xl bg-{career.color}-100 dark:bg-{career.color}-900/30 flex items-center justify-center text-4xl" aria-hidden="true">{career.icon}</div>
+              <div class="flex-1">
+                <div class="flex items-center gap-3 mb-2">
+                  <h2 class="text-2xl font-bold text-slate-900 dark:text-white">{career.level}</h2>
+                  <span class="px-3 py-1 rounded-full text-sm font-medium bg-{career.color}-100 dark:bg-{career.color}-900/30 text-{career.color}-700 dark:text-{career.color}-300">{career.years} years</span>
+                </div>
+                <p class="text-2xl font-bold text-{career.color}-600 dark:text-{career.color}-400">{career.salary}</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+              <div>
+                <h3 class="font-semibold text-slate-900 dark:text-white mb-3 flex items-center gap-2">
+                  <svg class="w-5 h-5 text-{career.color}-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                  Core Skills
+                </h3>
+                <ul class="space-y-1.5" role="list">
+                  {career.skills.map(skill => (
+                    <li class="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
+                      <svg class="w-4 h-4 flex-shrink-0 text-{career.color}-500" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>
+                      {skill}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div>
+                <h3 class="font-semibold text-slate-900 dark:text-white mb-3 flex items-center gap-2">
+                  <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                  Certifications
+                </h3>
+                <ul class="space-y-1.5" role="list">
+                  {career.certifications.map(cert => (
+                    <li class="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
+                      <svg class="w-4 h-4 flex-shrink-0 text-amber-500" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
+                      {cert}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div>
+                <h3 class="font-semibold text-slate-900 dark:text-white mb-3 flex items-center gap-2">
+                  <svg class="w-5 h-5 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
+                  Next Steps
+                </h3>
+                <ul class="space-y-1.5" role="list">
+                  {career.nextSteps.map(step => (
+                    <li class="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
+                      <svg class="w-4 h-4 flex-shrink-0 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                      {step}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-200 dark:border-slate-700">
+              <a href={`${BASE}/curriculum`} class="inline-flex items-center gap-2 px-5 py-2.5 bg-{career.color}-600 text-white font-medium rounded-lg hover:bg-{career.color}-700 transition-colors">
+                View Recommended Curriculum
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+              </a>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <!-- Career Tips -->
+    <section class="animate-fade-in">
+      <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-6 flex items-center gap-3 pb-2 border-b border-slate-200 dark:border-slate-700">
+        <span class="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center text-amber-600 dark:text-amber-400 text-2xl" aria-hidden="true">💡</span>
+        Career Acceleration Tips
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        {[
+          { title: 'Document Everything', desc: 'Maintain a personal runbook. Document every issue, solution, and lesson learned. It becomes your greatest asset.' },
+          { title: 'Automate Repetitive Tasks', desc: 'Learn shell scripting, Python, or Ansible. Automate health checks, backups, and transports. Show ROI to management.' },
+          { title: 'Build a Lab Environment', desc: 'Use SAP Cloud Appliance Library, Docker, or cloud free tiers. Practice upgrades, migrations, and DR scenarios.' },
+          { title: 'Get Certified Strategically', desc: 'Start with Associate, then Professional. Align certs with your specialization (HANA, Cloud, Security).' },
+          { title: 'Network in the Community', desc: 'Join SAP Community, attend SAPInsideTrack, contribute to GitHub. Visibility leads to opportunities.' },
+          { title: 'Learn Cloud Platforms', desc: 'AWS, Azure, or GCP - pick one and go deep. SAP on cloud is the future. Get cloud architect certs.' },
+          { title: 'Develop Soft Skills', desc: 'Communication, stakeholder management, and presentation skills differentiate senior from principal roles.' },
+          { title: 'Stay Current', desc: 'Follow SAP release cycles (S/4HANA 2023, 2024...). Read SAP Notes weekly. Experiment with BTP services.' },
+        ].map((tip, i) => (
+          <div key={tip.title} class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5 hover:border-primary-300 dark:hover:border-primary-700 transition-all animate-slide-up" style={`animation-delay: ${i * 50}ms`}>
+            <h3 class="font-semibold text-slate-900 dark:text-white mb-2">{tip.title}</h3>
+            <p class="text-slate-600 dark:text-slate-400 text-sm">{tip.desc}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Salary Insights -->
+    <section class="mt-16 animate-fade-in">
+      <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-6 flex items-center gap-3 pb-2 border-b border-slate-200 dark:border-slate-700">
+        <span class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-400 text-2xl" aria-hidden="true">📊</span>
+        Market Insights (2024)
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-6">
+          <h3 class="font-semibold text-slate-900 dark:text-white mb-3">Highest Paying Specializations</h3>
+          <ol class="space-y-2" role="list">
+            {[
+              'SAP HANA/Database Administration',
+              'Cloud Architecture (AWS/Azure/GCP)',
+              'High Availability / Disaster Recovery',
+              'Security & Compliance (GDPR, SOX)',
+              'Performance Tuning & Optimization',
+              'Automation & DevOps for SAP',
+            ].map((spec, i) => (
+              <li key={spec} class="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
+                <span class="font-bold text-amber-500">#{i + 1}</span>
+                {spec}
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-6">
+          <h3 class="font-semibold text-slate-900 dark:text-white mb-3">Most In-Demand Skills</h3>
+          <div class="flex flex-wrap gap-2">
+            {['S/4HANA Conversion', 'SAP BTP', 'HANA Cloud', 'Kubernetes', 'Terraform', 'Ansible', 'Prometheus/Grafana', 'Python/Go', 'GitOps', 'FinOps'].map(skill => (
+              <span key={skill} class="px-3 py-1 rounded-full text-xs font-medium bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300">{skill}</span>
+            ))}
+          </div>
+        </div>
+        <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-6">
+          <h3 class="font-semibold text-slate-900 dark:text-white mb-3">Emerging Roles</h3>
+          <ul class="space-y-2" role="list">
+            {[
+              'SAP Cloud Platform Engineer',
+              'SAP Site Reliability Engineer (SRE)',
+              'SAP DevOps Engineer',
+              'SAP AIOps Specialist',
+              'SAP FinOps Analyst',
+              'SAP Security Architect',
+            ].map(role => (
+              <li key={role} class="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
+                <svg class="w-4 h-4 text-emerald-500" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
+                {role}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+</Layout>

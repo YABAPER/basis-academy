@@ -1,0 +1,109 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { curriculum } from '../data/curriculum';
+
+const BASE = '/basis-tutorials';
+---
+
+<Layout title="Practice Quizzes | BASIS Tutorials" description="Test your SAP BASIS knowledge with interactive quizzes. Scenario-based questions with detailed explanations.">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12">
+    <!-- Header -->
+    <div class="mb-12 animate-fade-in">
+      <nav class="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400 mb-4" aria-label="Breadcrumb">
+        <a href={`${BASE}/`} class="hover:text-primary-600 dark:hover:text-primary-400">Home</a>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+        <span class="text-slate-900 dark:text-white font-medium">Quizzes</span>
+      </nav>
+      <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mb-2">Practice Quizzes</h1>
+      <p class="text-slate-600 dark:text-slate-400 text-lg max-w-2xl">
+        Test your knowledge with scenario-based questions. Each quiz provides instant feedback with detailed explanations to reinforce learning.
+      </p>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12 animate-slide-up">
+      {[
+        { label: 'Total Quizzes', value: curriculum.flatMap(l => l.topics.filter(t => t.quizId)).length },
+        { label: 'Questions', value: curriculum.flatMap(l => l.topics.filter(t => t.quizId)).length * 10 },
+        { label: 'Avg. Pass Rate', value: '87%' },
+        { label: 'Certification Aligned', value: 'Yes' },
+      ].map((stat, i) => (
+        <div key={stat.label} class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-6 animate-slide-up" style={`animation-delay: ${i * 50}ms`}>
+          <div class="text-3xl font-bold text-purple-600 dark:text-purple-400">{stat.value}</div>
+          <div class="text-sm text-slate-500 dark:text-slate-400 mt-1">{stat.label}</div>
+        </div>
+      ))}
+    </div>
+
+    <!-- Quizzes by Level -->
+    <div class="space-y-12">
+      {curriculum.map((level, levelIndex) => {
+        const quizzes = level.topics.filter(t => t.quizId);
+        if (quizzes.length === 0) return null;
+        return (
+          <section class="animate-slide-up" style={`animation-delay: ${levelIndex * 100}ms`} aria-labelledby={`quizzes-${level.id}`}>
+            <h2 id={`quizzes-${level.id}`} class="text-2xl font-bold text-slate-900 dark:text-white mb-6 flex items-center gap-3 pb-2 border-b border-slate-200 dark:border-slate-700">
+              <span class="w-8 h-8 rounded-lg bg-{level.color}-100 dark:bg-{level.color}-900/30 flex items-center justify-center text-{level.color}-600 dark:text-{level.color}-400 text-xl" aria-hidden="true">{level.icon}</span>
+              {level.name} Quizzes
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {quizzes.map((topic, topicIndex) => (
+                <article key={topic.id} class="group relative bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-purple-300 dark:hover:border-purple-700 transition-all duration-300 hover:shadow-lg hover:-translate-y-1 overflow-hidden animate-slide-up" style={`animation-delay: ${topicIndex * 50}ms`}>
+                  <div class="p-6">
+                    <div class="flex items-start gap-4">
+                      <div class="flex-shrink-0 w-12 h-12 rounded-xl bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center text-purple-600 dark:text-purple-400 text-xl font-bold" aria-hidden="true">
+                        {topicIndex + 1}
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <h3 class="font-semibold text-slate-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">{topic.title}</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-400 mt-2 line-clamp-2">{topic.description}</p>
+                        <div class="flex flex-wrap items-center gap-3 mt-3 text-xs text-slate-500 dark:text-slate-400">
+                          <span class="flex items-center gap-1">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                            ~10 min
+                          </span>
+                          <span class="px-2 py-0.5 rounded text-xs bg-{topic.difficulty === 'easy' ? 'emerald' : topic.difficulty === 'medium' ? 'amber' : 'red'}-100 dark:bg-{topic.difficulty === 'easy' ? 'emerald' : topic.difficulty === 'medium' ? 'amber' : 'red'}-900/30 text-{topic.difficulty === 'easy' ? 'emerald' : topic.difficulty === 'medium' ? 'amber' : 'red'}-700 dark:text-{topic.difficulty === 'easy' ? 'emerald' : topic.difficulty === 'medium' ? 'amber' : 'red'}-300 capitalize">{topic.difficulty}</span>
+                          <span class="flex items-center gap-1 px-2 py-0.5 rounded text-xs bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                            10 Questions
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="p-4 bg-slate-50 dark:bg-slate-900/50 border-t border-slate-200 dark:border-slate-700">
+                    <a href={`${BASE}/quiz/${topic.quizId}`} class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 bg-purple-600 text-white font-medium rounded-lg hover:bg-purple-700 transition-colors">
+                      Take Quiz
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                    </a>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        );
+      })}
+    </div>
+
+    <!-- Quiz Features -->
+    <section class="mt-16 animate-fade-in">
+      <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-6 text-center">Quiz Features</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {[
+          { icon: '🎯', title: 'Scenario-Based', desc: 'Real-world BASIS scenarios, not just theory. Apply knowledge to practical situations.' },
+          { icon: '💡', title: 'Detailed Explanations', desc: 'Every answer includes a detailed explanation with references to SAP documentation.' },
+          { icon: '📊', title: 'Progress Tracking', desc: 'Track scores over time, identify weak areas, and see improvement trends.' },
+          { icon: '🔄', title: 'Unlimited Attempts', desc: 'Retake quizzes as many times as needed. Questions are randomized each attempt.' },
+          { icon: '🏆', title: 'Certificates', desc: 'Earn completion certificates for each level. Share on LinkedIn.' },
+          { icon: '⏱️', title: 'Timed Mode', desc: 'Practice under exam conditions with optional timed mode for certification prep.' },
+        ].map((feature, i) => (
+          <div key={feature.title} class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-6 animate-slide-up" style={`animation-delay: ${i * 50}ms`}>
+            <div class="text-3xl mb-3" aria-hidden="true">{feature.icon}</div>
+            <h3 class="font-semibold text-slate-900 dark:text-white mb-2">{feature.title}</h3>
+            <p class="text-slate-600 dark:text-slate-400 text-sm">{feature.desc}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+</Layout>

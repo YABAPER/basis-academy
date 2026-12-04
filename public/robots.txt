@@ -1,0 +1,17 @@
+# BASIS Tutorials - robots.txt
+User-agent: *
+Allow: /
+
+# Sitemap
+Sitemap: https://yourusername.github.io/basis-tutorials/sitemap-index.xml
+
+# Crawl-delay for respectful crawling
+Crawl-delay: 10
+
+# Disallow admin/build paths
+Disallow: /node_modules/
+Disallow: /src/
+Disallow: /.astro/
+Disallow: /dist/
+Disallow: /*.json$
+Disallow: /*.map$

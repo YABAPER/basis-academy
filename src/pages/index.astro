@@ -1,0 +1,191 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { curriculum, totalTopics, totalEstimatedHours } from '../data/curriculum';
+
+const BASE = '/basis-tutorials';
+---
+
+<Layout title="SAP BASIS Tutorials - Beginner to Advanced" description="Complete SAP BASIS consultant training from beginner to expert. Master system administration, performance tuning, security, HA/DR, and modern cloud architectures.">
+  <!-- Hero Section -->
+  <section class="relative overflow-hidden bg-gradient-to-br from-primary-50 via-white to-sap-blue-50 dark:from-slate-950 dark:via-slate-950 dark:to-slate-900 py-20 lg:py-32">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto animate-fade-in">
+        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 text-sm font-medium mb-6">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-primary-500"></span>
+          </span>
+          New: Level 7 - Cloud, Automation & AI/ML added!
+        </div>
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-slate-900 dark:text-white tracking-tight mb-6">
+          Master SAP BASIS
+          <br />
+          <span class="text-primary-600 dark:text-primary-400">From Beginner to Expert</span>
+        </h1>
+        <p class="text-lg sm:text-xl text-slate-600 dark:text-slate-300 mb-8 max-w-2xl mx-auto">
+          Complete curriculum with 50+ topics, hands-on labs, interactive quizzes, and real-world scenarios.
+          Progress from system navigation to AI-powered operations.
+        </p>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12">
+          <a href={`${BASE}/curriculum`} class="w-full sm:w-auto px-8 py-3 bg-primary-600 text-white font-semibold rounded-lg hover:bg-primary-700 transition-colors shadow-lg shadow-primary-600/25">
+            Start Learning →
+          </a>
+          <a href={`${BASE}/curriculum?level=beginner`} class="w-full sm:w-auto px-8 py-3 border-2 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 font-semibold rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+            View Curriculum
+          </a>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-8 text-sm text-slate-600 dark:text-slate-400">
+          <div class="flex items-center gap-2">
+            <svg class="w-5 h-5 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            <span>{totalTopics} Comprehensive Topics</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <svg class="w-5 h-5 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            <span>{totalEstimatedHours}+ Hours of Content</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <svg class="w-5 h-5 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+            <span>Hands-on Labs & Quizzes</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Background decorative elements -->
+    <div class="absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
+      <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-primary-200/30 dark:bg-primary-900/10 rounded-full blur-3xl animate-pulse-soft"></div>
+      <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-sap-blue-200/30 dark:bg-sap-blue-900/10 rounded-full blur-3xl animate-pulse-soft" style="animation-delay: 1s;"></div>
+    </div>
+  </section>
+
+  <!-- Curriculum Overview -->
+  <section class="py-20 bg-white dark:bg-slate-950" id="curriculum">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-12 animate-slide-up">
+        <h2 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mb-4">Complete Learning Path</h2>
+        <p class="text-slate-600 dark:text-slate-400 text-lg max-w-2xl mx-auto">Progress through 7 levels, each building on the previous. Track your progress and earn completion badges.</p>
+      </div>
+
+      <div class="space-y-8">
+        {curriculum.map((level, levelIndex) => (
+          <article class="group relative bg-slate-50 dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 overflow-hidden transition-all duration-300 hover:border-primary-300 dark:hover:border-primary-700 hover:shadow-lg hover:shadow-primary-500/10 animate-slide-up" style={`animation-delay: ${levelIndex * 100}ms`}>
+            <!-- Level indicator -->
+            <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-{level.color}-500/10 to-transparent rounded-bl-3xl" aria-hidden="true"></div>
+            <div class="flex items-center gap-4 mb-6 relative z-10">
+              <div class="flex-shrink-0 w-14 h-14 rounded-xl bg-{level.color}-100 dark:bg-{level.color}-900/30 flex items-center justify-center text-3xl" aria-hidden="true">
+                {level.icon}
+              </div>
+              <div>
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-{level.color}-100 dark:bg-{level.color}-900/30 text-{level.color}-700 dark:text-{level.color}-300 mb-2">
+                  {level.name.split(':')[0]}
+                </div>
+                <h3 class="text-xl font-bold text-slate-900 dark:text-white">{level.name.split(':')[1]?.trim() || level.name}</h3>
+              </div>
+            </div>
+
+            <p class="text-slate-600 dark:text-slate-400 mb-6">{level.description}</p>
+
+            <!-- Topics grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+              {level.topics.map((topic, topicIndex) => (
+                <a href={`/tutorial/${topic.slug}`} class="relative group p-4 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-primary-300 dark:hover:border-primary-700 transition-all duration-200 hover:shadow-md hover:-translate-y-1">
+                  <div class="flex items-start gap-3">
+                    <div class="flex-shrink-0 w-8 h-8 rounded-lg bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center text-primary-600 dark:text-primary-400 text-sm font-bold" aria-hidden="true">
+                      {topicIndex + 1}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <h4 class="font-medium text-slate-900 dark:text-white text-sm group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">{topic.title}</h4>
+                      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">{topic.description}</p>
+                      <div class="flex items-center gap-3 mt-2 text-xs text-slate-500 dark:text-slate-400">
+                        <span class="flex items-center gap-1">
+                          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                          {topic.estimatedTime}
+                        </span>
+                        <span class="px-2 py-0.5 rounded text-xs bg-{topic.difficulty === 'easy' ? 'emerald' : topic.difficulty === 'medium' ? 'amber' : 'red'}-100 dark:bg-{topic.difficulty === 'easy' ? 'emerald' : topic.difficulty === 'medium' ? 'amber' : 'red'}-900/30 text-{topic.difficulty === 'easy' ? 'emerald' : topic.difficulty === 'medium' ? 'amber' : 'red'}-700 dark:text-{topic.difficulty === 'easy' ? 'emerald' : topic.difficulty === 'medium' ? 'amber' : 'red'}-300 capitalize">{topic.difficulty}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <!-- Hover indicator -->
+                  <div class="absolute inset-0 bg-gradient-to-r from-primary-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 rounded-xl pointer-events-none" aria-hidden="true"></div>
+                </a>
+              ))}
+            </div>
+
+            <div class="pt-4 border-t border-slate-200 dark:border-slate-700 relative z-10">
+              <a href={`/curriculum?level=${level.id}`} class="inline-flex items-center gap-2 text-primary-600 dark:text-primary-400 font-medium hover:text-primary-700 dark:hover:text-primary-300 transition-colors">
+                View all {level.topics.length} topics →
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="py-20 bg-slate-50 dark:bg-slate-900">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mb-4">Why This Platform?</h2>
+        <p class="text-slate-600 dark:text-slate-400 text-lg max-w-2xl mx-auto">Built by BASIS experts for BASIS professionals. Every feature designed for effective learning.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {[
+          { icon: '🧪', title: 'Hands-on Labs', desc: 'Real SAP sandbox environments with step-by-step exercises and validation checks.', color: 'emerald' },
+          { icon: '🧠', title: 'Interactive Quizzes', desc: 'Scenario-based questions with explanations. Track scores and identify gaps.', color: 'blue' },
+          { icon: '📊', title: 'Progress Tracking', desc: 'Visual progress dashboard, completion certificates, and learning analytics.', color: 'purple' },
+          { icon: '💬', title: 'Community Support', desc: 'Discussion forums, expert office hours, and peer study groups.', color: 'orange' },
+          { icon: '📱', title: 'Mobile Optimized', desc: 'Learn anywhere with responsive design and offline-capable content.', color: 'indigo' },
+          { icon: '🔄', title: 'Always Updated', desc: 'Content updated for latest SAP releases (S/4HANA 2023, BTP, HANA Cloud).', color: 'pink' },
+          { icon: '🎓', title: 'Certification Aligned', desc: 'Mapped to SAP BASIS certification exams (C_TADM_23, C_TADM_21).', color: 'red' },
+          { icon: '💻', title: 'Code Playground', desc: 'Execute ABAP, SQL, Shell commands in browser-based sandbox.', color: 'amber' },
+        ].map((feature, i) => (
+          <div key={feature.title} class="group p-6 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-{feature.color}-300 dark:hover:border-{feature.color}-700 transition-all duration-300 hover:shadow-lg hover:shadow-{feature.color}-500/10 animate-slide-up" style={`animation-delay: ${i * 50}ms`}>
+            <div class="w-12 h-12 rounded-xl bg-{feature.color}-100 dark:bg-{feature.color}-900/30 flex items-center justify-center text-2xl mb-4" aria-hidden="true">{feature.icon}</div>
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-2">{feature.title}</h3>
+            <p class="text-slate-600 dark:text-slate-400 text-sm">{feature.desc}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials / Stats -->
+  <section class="py-20 bg-gradient-to-r from-primary-600 to-primary-700">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+        {[
+          { value: '15,000+', label: 'Learners Enrolled' },
+          { value: '94%', label: 'Certification Pass Rate' },
+          { value: '50+', label: 'Hours of Video Content' },
+          { value: '4.9/5', label: 'Average Rating' },
+        ].map((stat, i) => (
+          <div key={stat.label} class="animate-slide-up" style={`animation-delay: ${i * 100}ms`}>
+            <div class="text-4xl sm:text-5xl font-bold text-white mb-2">{stat.value}</div>
+            <div class="text-primary-100 text-lg">{stat.label}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="py-20 bg-white dark:bg-slate-950">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
+      <div class="max-w-2xl mx-auto">
+        <h2 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mb-4">Ready to Master SAP BASIS?</h2>
+        <p class="text-slate-600 dark:text-slate-400 text-lg mb-8">Join thousands of professionals advancing their careers. Start free, learn at your own pace.</p>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <a href={`${BASE}/curriculum?level=beginner`} class="w-full sm:w-auto px-8 py-3 bg-primary-600 text-white font-semibold rounded-lg hover:bg-primary-700 transition-colors shadow-lg shadow-primary-600/25">
+            Start Free Course →
+          </a>
+          <a href={`${BASE}/resources/roadmap`} class="w-full sm:w-auto px-8 py-3 border-2 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 font-semibold rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+            View Learning Roadmap
+          </a>
+        </div>
+        <p class="mt-6 text-sm text-slate-500 dark:text-slate-400">No credit card required • Self-paced • Lifetime access</p>
+      </div>
+    </div>
+  </section>
+</Layout>

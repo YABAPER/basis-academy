@@ -1,0 +1,278 @@
+---
+interface Props {
+  title: string;
+  description?: string;
+  canonicalURL?: string;
+  ogImage?: string;
+  article?: boolean;
+}
+
+const BASE = '/basis-tutorials';
+
+const { title, description = 'Complete SAP BASIS Consultant Tutorials from Beginner to Advanced', canonicalURL, ogImage, article = false } = Astro.props;
+const canonical = canonicalURL || new URL(Astro.url.pathname, Astro.site).toString();
+const socialImage = ogImage || new URL('/og-default.png', Astro.site).toString();
+const isDark = Astro.cookies.get('theme')?.value === 'dark';
+---
+
+<!doctype html>
+<html lang="en" class:list={['h-full', isDark ? 'dark' : '']}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="canonical" href={canonical} />
+    <title>{title} | BASIS Tutorials</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0073C5" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    <meta property="og:site_name" content="BASIS Tutorials" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={socialImage} />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@basistutorials" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialImage} />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+    <!-- KaTeX for math -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous" />
+
+    <!-- Inline SVG Icons -->
+    <script is:inline>
+      if (typeof window !== 'undefined') {
+        window.Icon = {
+          sun: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>',
+          moon: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>',
+          github: '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd" /></svg>',
+          menu: '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>',
+          close: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>',
+          chevronRight: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>',
+          chevronLeft: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>',
+          check: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>',
+          x: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>',
+          clock: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>',
+          flask: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" /></svg>',
+          trophy: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>',
+          download: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>',
+          copy: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2" /></svg>',
+          expand: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" /></svg>',
+          play: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>',
+          spinner: '<svg class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>',
+          warning: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>',
+          info: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>',
+          checkCircle: '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>',
+          sparkle: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>',
+        };
+      }
+    </script>
+
+    <!-- Theme script (inline to prevent flash) -->
+    <script is:inline>
+      (function() {
+        try {
+          if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
+            var theme = localStorage.getItem('theme');
+            var systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (theme === 'dark' || (!theme && systemDark)) {
+              document.documentElement.classList.add('dark');
+            }
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="font-sans antialiased bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:p-4 focus:bg-white focus:text-primary-600">Skip to main content</a>
+
+    <header class="sticky top-0 z-40 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors duration-200">
+      <nav class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" aria-label="Main navigation">
+        <div class="flex h-16 items-center justify-between">
+          <!-- Logo & Title -->
+          <div class="flex items-center gap-3">
+            <a href={`${BASE}/`} class="flex items-center gap-2" aria-label="BASIS Tutorials Home">
+              <svg class="w-8 h-8 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+              </svg>
+              <span class="text-xl font-bold text-slate-900 dark:text-white">BASIS Tutorials</span>
+            </a>
+          </div>
+
+          <!-- Desktop Navigation -->
+          <div class="hidden md:flex md:items-center md:gap-8">
+            <a href={`${BASE}/curriculum`} class="text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Curriculum</a>
+            <a href={`${BASE}/labs`} class="text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Labs</a>
+            <a href={`${BASE}/quizzes`} class="text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Quizzes</a>
+            <a href={`${BASE}/resources`} class="text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Resources</a>
+            <a href={`${BASE}/career`} class="text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Career Path</a>
+          </div>
+
+          <!-- Theme Toggle & Mobile Menu Button -->
+          <div class="flex items-center gap-4">
+            <button
+              id="theme-toggle"
+              type="button"
+              class="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              aria-label="Toggle dark mode"
+            >
+              <span id="theme-icon-sun" class="hidden dark:block">{typeof window !== 'undefined' && window.Icon?.sun}</span>
+              <span id="theme-icon-moon" class="block dark:hidden">{typeof window !== 'undefined' && window.Icon?.moon}</span>
+            </button>
+
+            <!-- GitHub Link -->
+            <a href="https://github.com/yourusername/basis-tutorials" target="_blank" rel="noopener noreferrer" class="hidden md:flex p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" aria-label="View on GitHub">
+              {typeof window !== 'undefined' && window.Icon?.github}
+            </a>
+
+            <!-- Mobile menu button -->
+            <button
+              id="mobile-menu-btn"
+              type="button"
+              class="md:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              aria-label="Open menu"
+              aria-expanded="false"
+              aria-controls="mobile-menu"
+            >
+              {typeof window !== 'undefined' && window.Icon?.menu}
+            </button>
+          </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="md:hidden hidden py-4 border-t border-slate-200 dark:border-slate-800 animate-slide-down" role="navigation" aria-label="Mobile navigation">
+          <div class="flex flex-col gap-2">
+            <a href={`${BASE}/curriculum`} class="px-3 py-2 text-base font-medium text-slate-700 dark:text-slate-300 hover:text-primary-600 dark:hover:text-primary-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">Curriculum</a>
+            <a href={`${BASE}/labs`} class="px-3 py-2 text-base font-medium text-slate-700 dark:text-slate-300 hover:text-primary-600 dark:hover:text-primary-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">Labs</a>
+            <a href={`${BASE}/quizzes`} class="px-3 py-2 text-base font-medium text-slate-700 dark:text-slate-300 hover:text-primary-600 dark:hover:text-primary-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">Quizzes</a>
+            <a href={`${BASE}/resources`} class="px-3 py-2 text-base font-medium text-slate-700 dark:text-slate-300 hover:text-primary-600 dark:hover:text-primary-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">Resources</a>
+            <a href={`${BASE}/career`} class="px-3 py-2 text-base font-medium text-slate-700 dark:text-slate-300 hover:text-primary-600 dark:hover:text-primary-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">Career Path</a>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main id="main-content" class="flex-1" role="main">
+      <slot />
+    </main>
+
+    <footer class="bg-white dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 transition-colors duration-200">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+          <div>
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-4">BASIS Tutorials</h3>
+            <p class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed">
+              Complete SAP BASIS consultant training from beginner to expert. Master system administration, performance tuning, security, and modern cloud architectures.
+            </p>
+          </div>
+          <div>
+            <h4 class="font-medium text-slate-900 dark:text-white mb-3">Learning Paths</h4>
+            <ul class="space-y-2 text-sm text-slate-600 dark:text-slate-400">
+              <li><a href={`${BASE}/curriculum?level=beginner`} class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Beginner (Level 1-2)</a></li>
+              <li><a href={`${BASE}/curriculum?level=intermediate`} class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Intermediate (Level 3-4)</a></li>
+              <li><a href={`${BASE}/curriculum?level=advanced`} class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Advanced (Level 5-6)</a></li>
+              <li><a href={`${BASE}/curriculum?level=expert`} class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Expert (Level 7+)</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="font-medium text-slate-900 dark:text-white mb-3">Resources</h4>
+            <ul class="space-y-2 text-sm text-slate-600 dark:text-slate-400">
+              <li><a href={`${BASE}/labs`} class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Hands-on Labs</a></li>
+              <li><a href={`${BASE}/quizzes`} class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Practice Quizzes</a></li>
+              <li><a href={`${BASE}/resources/cheatsheets`} class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Cheat Sheets</a></li>
+              <li><a href={`${BASE}/resources/glossary`} class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Glossary</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="font-medium text-slate-900 dark:text-white mb-3">Connect</h4>
+            <ul class="space-y-2 text-sm text-slate-600 dark:text-slate-400">
+              <li><a href="https://github.com/yourusername/basis-tutorials" target="_blank" rel="noopener noreferrer" class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">GitHub Repository</a></li>
+              <li><a href={`${BASE}/contributing`} class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Contribute</a></li>
+              <li><a href={`${BASE}/changelog`} class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Changelog</a></li>
+              <li><a href={`${BASE}/about`} class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">About</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="mt-8 pt-8 border-t border-slate-200 dark:border-slate-800 text-center text-sm text-slate-500 dark:text-slate-500">
+          <p>© 2024 BASIS Tutorials. Built with Astro & Tailwind CSS. Deployed on GitHub Pages.</p>
+          <p class="mt-1">Content licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" class="underline hover:text-primary-600">CC BY 4.0</a>. Code licensed under <a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener noreferrer" class="underline hover:text-primary-600">MIT</a>.</p>
+          <p class="mt-2">Developed by <a href="mailto:yanjansingh@gmail.com" class="underline hover:text-primary-600">Anand Singh</a> · <a href="mailto:yanjansingh@gmail.com" class="underline hover:text-primary-600">yanjansingh@gmail.com</a></p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Theme toggle script -->
+    <script is:inline>
+      (function() {
+        if (typeof window === 'undefined' || typeof document === 'undefined') return;
+        const toggle = document.getElementById('theme-toggle');
+        const html = document.documentElement;
+        const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+        const sunIcon = document.getElementById('theme-icon-sun');
+        const moonIcon = document.getElementById('theme-icon-moon');
+
+        function updateIcon() {
+          if (html.classList.contains('dark')) {
+            sunIcon?.classList.remove('hidden');
+            moonIcon?.classList.add('hidden');
+          } else {
+            sunIcon?.classList.add('hidden');
+            moonIcon?.classList.remove('hidden');
+          }
+        }
+
+        function toggleTheme() {
+          html.classList.toggle('dark');
+          localStorage.setItem('theme', html.classList.contains('dark') ? 'dark' : 'light');
+          updateIcon();
+        }
+
+        toggle?.addEventListener('click', toggleTheme);
+        updateIcon();
+
+        // System theme change listener
+        mediaQuery.addEventListener('change', (e) => {
+          if (!localStorage.getItem('theme')) {
+            if (e.matches) html.classList.add('dark');
+            else html.classList.remove('dark');
+            updateIcon();
+          }
+        });
+      })();
+    </script>
+
+    <!-- Mobile menu script -->
+    <script is:inline>
+      (function() {
+        if (typeof window === 'undefined' || typeof document === 'undefined') return;
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+        btn?.addEventListener('click', () => {
+          const isOpen = menu.classList.toggle('hidden');
+          btn.setAttribute('aria-expanded', !isOpen);
+        });
+        // Close menu on link click
+        menu?.querySelectorAll('a').forEach(link => {
+          link.addEventListener('click', () => {
+            menu.classList.add('hidden');
+            btn.setAttribute('aria-expanded', 'false');
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

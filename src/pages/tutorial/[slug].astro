@@ -1,0 +1,298 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getTopicBySlug, curriculum, CurriculumTopic } from '../../data/curriculum';
+import { url } from 'astro:helpers';
+
+const BASE = '/basis-tutorials';
+
+export async function getStaticPaths() {
+  const paths = curriculum.flatMap(level => level.topics.map(topic => ({
+    params: { slug: topic.slug },
+    props: { topic }
+  })));
+  return paths;
+}
+
+const { topic } = Astro.props;
+const canonicalURL = new URL(`/tutorial/${topic.slug}`, Astro.site).toString();
+const topicWithLevel = getTopicBySlug(topic.slug);
+
+// Find next/prev topics
+const allTopics = curriculum.flatMap(l => l.topics.map(t => ({ ...t, levelId: l.id })));
+const currentIndex = allTopics.findIndex(t => t.slug === topic.slug);
+const prevTopic = currentIndex > 0 ? allTopics[currentIndex - 1] : null;
+const nextTopic = currentIndex < allTopics.length - 1 ? allTopics[currentIndex + 1] : null;
+---
+
+<Layout
+  title={`${topic.title} | BASIS Tutorials`}
+  description={topic.description}
+  canonicalURL={canonicalURL}
+  article={true}
+>
+  <article class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-12">
+    <!-- Breadcrumb & Header -->
+    <nav class="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400 mb-6" aria-label="Breadcrumb">
+      <a href={`${BASE}/`} class="hover:text-primary-600 dark:hover:text-primary-400">Home</a>
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+      <a href={`${BASE}/curriculum`} class="hover:text-primary-600 dark:hover:text-primary-400">Curriculum</a>
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+      {topicWithLevel && (
+        <>
+          <a href={`${BASE}/curriculum?level=${topicWithLevel.levelId}`} class="hover:text-primary-600 dark:hover:text-primary-400">{topicWithLevel.levelName}</a>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+        </>
+      )}
+      <span class="text-slate-900 dark:text-white font-medium truncate max-w-xs">{topic.title}</span>
+    </nav>
+
+    <header class="mb-10 animate-fade-in">
+      <div class="flex items-center gap-3 mb-4">
+        <span class="px-3 py-1 rounded-full text-sm font-medium bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300">
+          {topicWithLevel?.levelName || 'Tutorial'}
+        </span>
+        <span class="px-3 py-1 rounded-full text-sm font-medium bg-{topic.difficulty === 'easy' ? 'emerald' : topic.difficulty === 'medium' ? 'amber' : 'red'}-100 dark:bg-{topic.difficulty === 'easy' ? 'emerald' : topic.difficulty === 'medium' ? 'amber' : 'red'}-900/30 text-{topic.difficulty === 'easy' ? 'emerald' : topic.difficulty === 'medium' ? 'amber' : 'red'}-700 dark:text-{topic.difficulty === 'easy' ? 'emerald' : topic.difficulty === 'medium' ? 'amber' : 'red'}-300 capitalize">
+          {topic.difficulty}
+        </span>
+        {topic.certification && topic.certification !== 'none' && (
+          <span class="px-3 py-1 rounded-full text-sm font-medium bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300">
+            {topic.certification}
+          </span>
+        )}
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mb-4">{topic.title}</h1>
+      <p class="text-lg text-slate-600 dark:text-slate-300 mb-6">{topic.description}</p>
+
+      <div class="flex flex-wrap items-center gap-6 text-sm text-slate-500 dark:text-slate-400">
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+          <span>{topic.estimatedTime}</span>
+        </div>
+        {topic.labId && (
+          <a href={`${BASE}/lab/${topic.labId}`} class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-200 dark:hover:bg-emerald-900/50 transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" /></svg>
+            <span>Hands-on Lab</span>
+          </a>
+        )}
+        {topic.quizId && (
+          <a href={`${BASE}/quiz/${topic.quizId}`} class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 hover:bg-purple-200 dark:hover:bg-purple-900/50 transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            <span>Take Quiz</span>
+          </a>
+        )}
+      </div>
+    </header>
+
+    <!-- Prerequisites -->
+    {(topic.prerequisites || []).length > 0 && (
+      <section class="mb-10 animate-slide-up" aria-labelledby="prerequisites-heading">
+        <h2 id="prerequisites-heading" class="text-xl font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+          <svg class="w-5 h-5 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
+          Prerequisites
+        </h2>
+        <p class="text-slate-600 dark:text-slate-400 mb-3">Complete these topics before starting this tutorial:</p>
+        <div class="flex flex-wrap gap-2">
+          {(topic.prerequisites || []).map(prereqId => {
+            const prereq = curriculum.flatMap(l => l.topics).find(t => t.id === prereqId);
+            return prereq ? (
+              <a href={`${BASE}/tutorial/${prereq.slug}`} class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-primary-300 dark:hover:border-primary-700 hover:text-primary-600 dark:hover:text-primary-400 transition-colors text-sm font-medium">
+                {prereq.title}
+              </a>
+            ) : null;
+          })}
+        </div>
+      </section>
+    )}
+
+    <!-- Learning Objectives -->
+    <section class="mb-10 animate-slide-up" aria-labelledby="objectives-heading">
+      <h2 id="objectives-heading" class="text-xl font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+        <svg class="w-5 h-5 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+        Learning Objectives
+      </h2>
+      <ul class="space-y-2" role="list">
+        {(topic.learningObjectives || []).map((objective, index) => (
+          <li class="flex items-start gap-3 p-3 bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-slate-200 dark:border-slate-700">
+            <span class="flex-shrink-0 w-6 h-6 rounded-full bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center text-primary-600 dark:text-primary-400 text-sm font-bold">{index + 1}</span>
+            <span class="text-slate-700 dark:text-slate-300">{objective}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <!-- Table of Contents -->
+    <aside class="hidden lg:block fixed left-0 top-24 w-64 -ml-72" aria-label="Table of contents">
+      <nav class="sticky top-24 bg-white dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800" aria-label="On this page">
+        <h3 class="font-semibold text-slate-900 dark:text-white mb-3">On This Page</h3>
+        <ul class="space-y-1 text-sm" role="list">
+          <li><a href="#prerequisites" class="text-slate-600 dark:text-slate-400 hover:text-primary-600 dark:hover:text-primary-400">Prerequisites</a></li>
+          <li><a href="#objectives" class="text-slate-600 dark:text-slate-400 hover:text-primary-600 dark:hover:text-primary-400">Learning Objectives</a></li>
+          <li><a href="#content" class="text-slate-600 dark:text-slate-400 hover:text-primary-600 dark:hover:text-primary-400">Tutorial Content</a></li>
+          <li><a href="#lab" class="text-slate-600 dark:text-slate-400 hover:text-primary-600 dark:hover:text-primary-400">Hands-on Lab</a></li>
+          <li><a href="#quiz" class="text-slate-600 dark:text-slate-400 hover:text-primary-600 dark:hover:text-primary-400">Quiz</a></li>
+          <li><a href="#summary" class="text-slate-600 dark:text-slate-400 hover:text-primary-600 dark:hover:text-primary-400">Summary</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <section id="content" class="prose prose-slate dark:prose-invert max-w-none animate-slide-up" style="animation-delay: 200ms">
+      <h2>Overview</h2>
+      <p>This tutorial covers <strong>{topic.title}</strong>. You'll learn the concepts, see practical examples, and get hands-on experience through the accompanying lab.</p>
+
+      <div class="not-prose bg-primary-50 dark:bg-primary-900/20 border-l-4 border-primary-500 p-4 my-6 rounded-r-lg">
+        <p class="font-medium text-primary-900 dark:text-primary-100 mb-2">💡 Key Concept</p>
+        <p class="text-primary-800 dark:text-primary-200">This is a placeholder for the main tutorial content. In a real implementation, this would be loaded from MDX files in <code>src/content/tutorials/</code> with rich content including code examples, diagrams, and interactive elements.</p>
+      </div>
+
+      <h2>Core Concepts</h2>
+      <p>Understanding the fundamental concepts is essential before diving into practical exercises.</p>
+
+      <h3>Concept 1: System Architecture</h3>
+      <p>SAP systems follow a three-tier architecture...</p>
+
+      <pre><code class="language-abap">REPORT z_hello_world.
+  WRITE: 'Hello, BASIS World!'.</code></pre>
+
+      <h3>Concept 2: Configuration Parameters</h3>
+      <p>Key profile parameters for this topic:</p>
+
+      <table>
+        <thead>
+          <tr><th>Parameter</th><th>Description</th><th>Default</th><th>Recommended</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>rdisp/wp_no_dia</td><td>Dialog work processes</td><td>2</td><td>Based on CPU cores</td></tr>
+          <tr><td>rdisp/wp_no_btc</td><td>Background work processes</td><td>1</td><td>2-4 per instance</td></tr>
+          <tr><td>abap/heap_area_dia</td><td>Dialog heap memory</td><td>120MB</td><td>512MB-2GB</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Step-by-Step Procedure</h2>
+      <ol>
+        <li><strong>Access the transaction:</strong> Enter transaction code in the command field</li>
+        <li><strong>Configure parameters:</strong> Set the required values as shown above</li>
+        <li><strong>Validate changes:</strong> Test the configuration</li>
+        <li><strong>Document:</strong> Record changes in your runbook</li>
+      </ol>
+
+      <div class="not-prose bg-emerald-50 dark:bg-emerald-900/20 border-l-4 border-emerald-500 p-4 my-6 rounded-r-lg">
+        <p class="font-medium text-emerald-900 dark:text-emerald-100 mb-2">✅ Best Practice</p>
+        <p class="text-emerald-800 dark:text-emerald-200">Always test changes in a non-production environment first. Use the transport system to move validated changes.</p>
+      </div>
+
+      <h2>Common Issues & Troubleshooting</h2>
+      <dl class="space-y-4">
+        <dt class="font-semibold text-slate-900 dark:text-white">Issue: Work processes not starting</dt>
+        <dd class="text-slate-600 dark:text-slate-300 ml-4">Check available memory and profile parameters. Review developer traces in ST11.</dd>
+        <dt class="font-semibold text-slate-900 dark:text-white">Issue: Performance degradation</dt>
+        <dd class="text-slate-600 dark:text-slate-300 ml-4">Analyze workload with ST03N. Check for missing indexes with ST05 SQL trace.</dd>
+      </dl>
+
+      <h2>Verification Steps</h2>
+      <p>After completing the configuration, verify:</p>
+      <ul>
+        <li>System starts without errors</li>
+        <li>Work processes show "Waiting" status in SM50</li>
+        <li>No critical alerts in CCMS (RZ20)</li>
+      </ul>
+    </section>
+
+    <!-- Lab Section -->
+    {topic.labId && (
+      <section id="lab" class="mt-16 pt-8 border-t border-slate-200 dark:border-slate-700 animate-slide-up">
+        <div class="flex items-center justify-between mb-6">
+          <h2 class="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <svg class="w-6 h-6 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" /></svg>
+            Hands-on Lab
+          </h2>
+          <a href={`${BASE}/lab/${topic.labId}`} class="px-4 py-2 bg-emerald-600 text-white font-medium rounded-lg hover:bg-emerald-700 transition-colors">
+            Open Lab →
+          </a>
+        </div>
+        <div class="bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 rounded-xl p-6">
+          <p class="text-emerald-900 dark:text-emerald-100 mb-4">This tutorial includes a hands-on lab where you'll practice the concepts in a real SAP sandbox environment.</p>
+          <ul class="space-y-2 text-emerald-800 dark:text-emerald-200" role="list">
+            <li class="flex items-center gap-2"><svg class="w-5 h-5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg> Step-by-step guided exercises</li>
+            <li class="flex items-center gap-2"><svg class="w-5 h-5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg> Validation checkpoints</li>
+            <li class="flex items-center gap-2"><svg class="w-5 h-5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg> Troubleshooting scenarios</li>
+            <li class="flex items-center gap-2"><svg class="w-5 h-5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg> Completion certificate</li>
+          </ul>
+        </div>
+      </section>
+    )}
+
+    <!-- Quiz Section -->
+    {topic.quizId && (
+      <section id="quiz" class="mt-16 pt-8 border-t border-slate-200 dark:border-slate-700 animate-slide-up">
+        <div class="flex items-center justify-between mb-6">
+          <h2 class="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <svg class="w-6 h-6 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            Knowledge Check
+          </h2>
+          <a href={`${BASE}/quiz/${topic.quizId}`} class="px-4 py-2 bg-purple-600 text-white font-medium rounded-lg hover:bg-purple-700 transition-colors">
+            Take Quiz →
+          </a>
+        </div>
+        <div class="bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 rounded-xl p-6">
+          <p class="text-purple-900 dark:text-purple-100 mb-4">Test your understanding with an interactive quiz covering the key concepts from this tutorial.</p>
+          <ul class="space-y-2 text-purple-800 dark:text-purple-200" role="list">
+            <li class="flex items-center gap-2"><svg class="w-5 h-5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg> Multiple choice & scenario questions</li>
+            <li class="flex items-center gap-2"><svg class="w-5 h-5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg> Instant feedback with explanations</li>
+            <li class="flex items-center gap-2"><svg class="w-5 h-5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg> Score tracking & progress</li>
+          </ul>
+        </div>
+      </section>
+    )}
+
+    <!-- Summary -->
+    <section id="summary" class="mt-16 pt-8 border-t border-slate-200 dark:border-slate-700 animate-slide-up">
+      <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-6">Summary</h2>
+      <div class="prose prose-slate dark:prose-invert max-w-none">
+        <p>In this tutorial, you learned:</p>
+        <ul>
+          {(topic.learningObjectives || []).map(obj => <li>{obj}</li>)}
+        </ul>
+        <p>Next steps:</p>
+        <ol>
+          <li>Complete the hands-on lab to reinforce your learning</li>
+          <li>Take the quiz to validate your knowledge</li>
+          <li>Move on to the next topic in the curriculum</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Navigation -->
+    <nav class="mt-16 pt-8 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between" aria-label="Tutorial navigation">
+      {prevTopic && (
+        <a href={`${BASE}/tutorial/${prevTopic.slug}`} class="flex items-center gap-2 px-4 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg hover:border-primary-300 dark:hover:border-primary-700 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
+          <div class="text-left">
+            <p class="text-xs text-slate-500 dark:text-slate-400">Previous</p>
+            <p class="font-medium text-slate-900 dark:text-white truncate max-w-xs">{prevTopic.title}</p>
+          </div>
+        </a>
+      )}
+      {nextTopic && (
+        <a href={`${BASE}/tutorial/${nextTopic.slug}`} class="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors">
+          <div class="text-right">
+            <p class="text-xs text-primary-100">Next</p>
+            <p class="font-medium truncate max-w-xs">{nextTopic.title}</p>
+          </div>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+        </a>
+      )}
+    </nav>
+
+    <!-- Progress indicator -->
+    <div class="mt-8 animate-fade-in">
+      <div class="flex items-center justify-between text-sm text-slate-500 dark:text-slate-400 mb-2">
+        <span>Your Progress</span>
+        <span>{currentIndex + 1} of {allTopics.length} topics</span>
+      </div>
+      <div class="h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+        <div class="h-full bg-primary-600 rounded-full transition-all duration-500" style={`width: ${((currentIndex + 1) / allTopics.length) * 100}%`}></div>
+      </div>
+    </div>
+  </article>
+</Layout>

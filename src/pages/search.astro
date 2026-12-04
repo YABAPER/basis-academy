@@ -1,0 +1,138 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { curriculum } from '../data/curriculum';
+
+const query = Astro.url.searchParams.get('q')?.toLowerCase() || '';
+const allTopics = curriculum.flatMap(level => 
+  level.topics.map(topic => ({ ...topic, levelName: level.name, levelColor: level.color }))
+);
+
+const results = query 
+  ? allTopics.filter(topic => 
+      topic.title.toLowerCase().includes(query) ||
+      topic.description.toLowerCase().includes(query) ||
+      topic.tags.some(tag => tag.toLowerCase().includes(query))
+    )
+  : [];
+---
+
+<Layout title={`Search ${query ? `for "${query}"` : ''} | BASIS Tutorials`} description="Search tutorials, labs, and quizzes.">
+  <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-12">
+    <!-- Search Form -->
+    <div class="mb-8 animate-fade-in">
+      <form action="/search" method="GET" class="flex gap-3">
+        <label for="search" class="sr-only">Search tutorials</label>
+        <input
+          id="search"
+          type="search"
+          name="q"
+          value={query}
+          placeholder="Search tutorials, labs, quizzes..."
+          class="flex-1 px-5 py-3 border border-slate-300 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-500 text-lg"
+          aria-label="Search tutorials, labs, and quizzes"
+          autoFocus
+        />
+        <button type="submit" class="px-6 py-3 bg-primary-600 text-white font-medium rounded-xl hover:bg-primary-700 transition-colors whitespace-nowrap">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+        </button>
+      </form>
+      {query && (
+        <p class="mt-3 text-slate-500 dark:text-slate-400">
+          Showing {results.length} result{results.length !== 1 ? 's' : ''} for "<strong>{query}</strong>"
+        </p>
+      )}
+    </div>
+
+    {query && results.length === 0 && (
+      <div class="text-center py-12 animate-fade-in">
+        <svg class="w-16 h-16 mx-auto text-slate-300 dark:text-slate-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+        <h2 class="text-xl font-semibold text-slate-900 dark:text-white mb-2">No results found</h2>
+        <p class="text-slate-600 dark:text-slate-400 mb-6">Try different keywords or browse the curriculum.</p>
+        <a href="/curriculum" class="px-6 py-2 bg-primary-600 text-white font-medium rounded-lg hover:bg-primary-700 transition-colors inline-block">
+          Browse All Topics
+        </a>
+      </div>
+    )}
+
+    {query && results.length > 0 && (
+      <div class="space-y-4 animate-slide-up">
+        {results.map((topic, index) => (
+          <article key={topic.id} class="group bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-primary-300 dark:hover:border-primary-700 transition-all p-5 animate-slide-up" style={{ animationDelay: `${index * 30}ms` }}>
+            <div class="flex items-start gap-4">
+              <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-{topic.levelColor}-100 dark:bg-{topic.levelColor}-900/30 flex items-center justify-center text-{topic.levelColor}-600 dark:text-{topic.levelColor}-400 font-bold text-sm">
+                {allTopics.findIndex(t => t.id === topic.id) + 1}
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 mb-1">
+                  <a href={`/tutorial/${topic.slug}`} class="font-semibold text-slate-900 dark:text-white group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors hover:underline">
+                    {topic.title}
+                  </a>
+                  <span class="px-2 py-0.5 rounded text-xs font-medium bg-{topic.difficulty === 'easy' ? 'emerald' : topic.difficulty === 'medium' ? 'amber' : 'red'}-100 dark:bg-{topic.difficulty === 'easy' ? 'emerald' : topic.difficulty === 'medium' ? 'amber' : 'red'}-900/30 text-{topic.difficulty === 'easy' ? 'emerald' : topic.difficulty === 'medium' ? 'amber' : 'red'}-700 dark:text-{topic.difficulty === 'easy' ? 'emerald' : topic.difficulty === 'medium' ? 'amber' : 'red'}-300 capitalize">
+                    {topic.difficulty}
+                  </span>
+                  {topic.labId && (
+                    <span class="px-2 py-0.5 rounded text-xs font-medium bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300">
+                      Lab
+                    </span>
+                  )}
+                  {topic.quizId && (
+                    <span class="px-2 py-0.5 rounded text-xs font-medium bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300">
+                      Quiz
+                    </span>
+                  )}
+                </div>
+                <p class="text-sm text-slate-600 dark:text-slate-400 mb-2 line-clamp-2">{topic.description}</p>
+                <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
+                  <span class="flex items-center gap-1 px-2 py-0.5 rounded bg-{topic.levelColor}-100 dark:bg-{topic.levelColor}-900/30 text-{topic.levelColor}-700 dark:text-{topic.levelColor}-300">
+                    {topic.levelName}
+                  </span>
+                  <span class="flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                    {topic.estimatedTime}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    )}
+
+    {!query && (
+      <div class="animate-fade-in">
+        <h2 class="text-xl font-semibold text-slate-900 dark:text-white mb-4">Search Tips</h2>
+        <ul class="space-y-3 text-slate-600 dark:text-slate-400" role="list">
+          <li class="flex items-center gap-3 p-3 bg-slate-50 dark:bg-slate-800/50 rounded-lg">
+            <svg class="w-5 h-5 text-primary-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            <span>Search by transaction code: <code class="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-sm font-mono">SM50</code>, <code class="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-sm font-mono">ST03N</code></span>
+          </li>
+          <li class="flex items-center gap-3 p-3 bg-slate-50 dark:bg-slate-800/50 rounded-lg">
+            <svg class="w-5 h-5 text-primary-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            <span>Search by concept: <code class="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-sm font-mono">work process</code>, <code class="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-sm font-mono">client copy</code></span>
+          </li>
+          <li class="flex items-center gap-3 p-3 bg-slate-50 dark:bg-slate-800/50 rounded-lg">
+            <svg class="w-5 h-5 text-primary-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            <span>Search by tag: <code class="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-sm font-mono">hana</code>, <code class="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-sm font-mono">security</code>, <code class="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-sm font-mono">performance</code></span>
+          </li>
+          <li class="flex items-center gap-3 p-3 bg-slate-50 dark:bg-slate-800/50 rounded-lg">
+            <svg class="w-5 h-5 text-primary-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            <span>Filter by level: add <code class="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-sm font-mono">beginner</code>, <code class="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-sm font-mono">advanced</code>, etc.</span>
+          </li>
+        </ul>
+
+        <div class="mt-8 pt-8 border-t border-slate-200 dark:border-slate-700">
+          <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-4">Browse by Category</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+            {curriculum.map(level => (
+              <a key={level.id} href={`/curriculum?level=${level.id}`} class="p-4 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-{level.color}-300 dark:hover:border-{level.color}-700 transition-colors text-center">
+                <div class="text-3xl mb-2" aria-hidden="true">{level.icon}</div>
+                <div class="font-medium text-slate-900 dark:text-white">{level.name.split(':')[1]?.trim() || level.name}</div>
+                <div class="text-sm text-slate-500 dark:text-slate-400 mt-1">{level.topics.length} topics</div>
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    )}
+  </div>
+</Layout>

@@ -1,0 +1,306 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { curriculum, getTopicsByLevel, CurriculumTopic } from '../data/curriculum';
+import { url } from 'astro:helpers';
+
+const BASE = '/basis-tutorials';
+const level = Astro.url.searchParams.get('level') || 'all';
+const selectedLevel = level !== 'all' ? curriculum.find(l => l.id === level) : null;
+const allTopics = curriculum.flatMap(l => l.topics.map(t => ({ ...t, levelId: l.id, levelName: l.name })));
+const levelNames: Record<string, string> = {
+  'level-1': 'Beginner',
+  'level-2': 'Operations',
+  'level-3': 'Transport',
+  'level-4': 'Performance',
+  'level-5': 'Security',
+  'level-6': 'HA/DR',
+  'level-7': 'Cloud & Modern',
+};
+---
+
+<Layout title={`Curriculum ${selectedLevel ? `- ${selectedLevel.name}` : ''} | BASIS Tutorials`} description="Browse the complete SAP BASIS curriculum organized by levels from beginner to expert.">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12">
+    <!-- Header -->
+    <div class="mb-12 animate-fade-in">
+      <nav class="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400 mb-4" aria-label="Breadcrumb">
+        <a href={`${BASE}/`} class="hover:text-primary-600 dark:hover:text-primary-400">Home</a>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+        <span class="text-slate-900 dark:text-white font-medium">Curriculum</span>
+      </nav>
+      <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mb-2">
+        {selectedLevel ? selectedLevel.name : 'Complete Curriculum'}
+      </h1>
+      <p class="text-slate-600 dark:text-slate-400 text-lg max-w-2xl">
+        {selectedLevel ? selectedLevel.description : `Explore all ${curriculum.reduce((sum, l) => sum + l.topics.length, 0)} topics across ${curriculum.length} levels. Filter by level or search for specific topics.`}
+      </p>
+    </div>
+
+    <!-- Level Filter -->
+    <div class="mb-8 animate-slide-up" id="level-filters">
+      <div class="flex flex-wrap gap-2" role="tablist" aria-label="Filter by level">
+        <a
+          href={`${BASE}/curriculum`}
+          role="tab"
+          aria-selected={level === 'all'}
+          aria-controls="curriculum-panel"
+          class={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${level === 'all' ? 'bg-primary-600 text-white shadow-lg shadow-primary-600/25' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-primary-50 dark:hover:bg-primary-900/20 hover:text-primary-600 dark:hover:text-primary-400 border border-slate-200 dark:border-slate-700'}`}
+          data-filter="all"
+        >
+          All Levels
+        </a>
+        {curriculum.map(l => (
+          <a
+            href={`${BASE}/curriculum?level=${l.id}`}
+            role="tab"
+            aria-selected={level === l.id}
+            aria-controls="curriculum-panel"
+            class={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${level === l.id ? `bg-${l.color}-600 text-white shadow-lg shadow-${l.color}-600/25` : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-primary-50 dark:hover:bg-primary-900/20 hover:text-primary-600 dark:hover:text-primary-400 border border-slate-200 dark:border-slate-700'}`}
+            data-filter={l.id}
+          >
+            {levelNames[l.id] || l.name}
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <!-- Progress Summary (if single level) -->
+    {selectedLevel && (
+      <div class="mb-8 animate-slide-up" style="animation-delay: 100ms">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-6">
+            <div class="text-3xl font-bold text-primary-600 dark:text-primary-400">{selectedLevel.topics.length}</div>
+            <div class="text-sm text-slate-500 dark:text-slate-400 mt-1">Topics</div>
+          </div>
+          <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-6">
+            <div class="text-3xl font-bold text-emerald-600 dark:text-emerald-400">
+              {selectedLevel.topics.filter(t => t.difficulty === 'easy').length}
+            </div>
+            <div class="text-sm text-slate-500 dark:text-slate-400 mt-1">Beginner</div>
+          </div>
+          <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-6">
+            <div class="text-3xl font-bold text-amber-600 dark:text-amber-400">
+              {selectedLevel.topics.filter(t => t.difficulty === 'medium').length}
+            </div>
+            <div class="text-sm text-slate-500 dark:text-slate-400 mt-1">Intermediate</div>
+          </div>
+          <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-6">
+            <div class="text-3xl font-bold text-red-600 dark:text-red-400">
+              {selectedLevel.topics.filter(t => t.difficulty === 'hard').length}
+            </div>
+            <div class="text-sm text-slate-500 dark:text-slate-400 mt-1">Advanced</div>
+          </div>
+        </div>
+      </div>
+    )}
+
+    <!-- Topics Grid -->
+    <div id="curriculum-panel" role="tabpanel" class="space-y-8">
+      {selectedLevel ? (
+        <>
+          <div class="animate-slide-up" data-level={selectedLevel.id}>
+            <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-6 flex items-center gap-3">
+              <span class="w-8 h-8 rounded-lg bg-{selectedLevel.color}-100 dark:bg-{selectedLevel.color}-900/30 flex items-center justify-center text-{selectedLevel.color}-600 dark:text-{selectedLevel.color}-400 text-xl" aria-hidden="true">{selectedLevel.icon}</span>
+              {selectedLevel.name}
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {selectedLevel.topics.map((topic, index) => (
+                <article key={topic.id} class="group relative bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-primary-300 dark:hover:border-primary-700 transition-all duration-300 hover:shadow-lg hover:-translate-y-1 overflow-hidden animate-slide-up" style={`animation-delay: ${index * 50}ms`}>
+                  <div class="p-6">
+                    <div class="flex items-start gap-4">
+                      <div class="flex-shrink-0 w-12 h-12 rounded-xl bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center text-primary-600 dark:text-primary-400 text-xl font-bold" aria-hidden="true">
+                        {index + 1}
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2 mb-2">
+                          <h3 class="font-semibold text-slate-900 dark:text-white group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">{topic.title}</h3>
+                          {topic.certification && topic.certification !== 'none' && (
+                            <span class="px-2 py-0.5 rounded text-xs font-medium bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300">{topic.certification}</span>
+                          )}
+                        </div>
+                        <p class="text-sm text-slate-600 dark:text-slate-400 mb-3 line-clamp-2">{topic.description}</div>
+                        <div class="flex flex-wrap items-center gap-3 mt-2 text-xs text-slate-500 dark:text-slate-400">
+                          <span class="flex items-center gap-1">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                            {topic.estimatedTime}
+                          </span>
+                          <span class="px-2 py-0.5 rounded text-xs bg-{topic.difficulty === 'easy' ? 'emerald' : topic.difficulty === 'medium' ? 'amber' : 'red'}-100 dark:bg-{topic.difficulty === 'easy' ? 'emerald' : topic.difficulty === 'medium' ? 'amber' : 'red'}-900/30 text-{topic.difficulty === 'easy' ? 'emerald' : topic.difficulty === 'medium' ? 'amber' : 'red'}-700 dark:text-{topic.difficulty === 'easy' ? 'emerald' : topic.difficulty === 'medium' ? 'amber' : 'red'}-300 capitalize">{topic.difficulty}</span>
+                          {topic.labId && (
+                            <span class="flex items-center gap-1 px-2 py-0.5 rounded text-xs bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300">
+                              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" /></svg>
+                              Lab
+                            </span>
+                          )}
+                          {topic.quizId && (
+                            <span class="flex items-center gap-1 px-2 py-0.5 rounded text-xs bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300">
+                              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                              Quiz
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                    {topic.prerequisites.length > 0 && (
+                      <div class="mt-4 pt-4 border-t border-slate-200 dark:border-slate-700">
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mb-2">Prerequisites:</p>
+                        <div class="flex flex-wrap gap-1">
+                          {topic.prerequisites.map(prereqId => {
+                            const prereq = curriculum.flatMap(l => l.topics).find(t => t.id === prereqId);
+                            return prereq ? (
+                              <a href={`${BASE}/tutorial/${prereq.slug}`} class="px-2 py-1 rounded text-xs bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-primary-100 dark:hover:bg-primary-900/30 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">{prereq.title}</a>
+                            ) : null;
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                  <div class="p-4 bg-slate-50 dark:bg-slate-900/50 border-t border-slate-200 dark:border-slate-700">
+                    <a href={`${BASE}/tutorial/${topic.slug}`} class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary-600 text-white font-medium rounded-lg hover:bg-primary-700 transition-colors">
+                      Start Learning
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                    </a>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </>
+      ) : (
+        curriculum.map((l, levelIndex) => (
+          <section class="animate-slide-up level-section" data-level={l.id} style={`animation-delay: ${levelIndex * 100}ms`} aria-labelledby={`level-${l.id}`}>
+            <h2 id={`level-${l.id}`} class="text-2xl font-bold text-slate-900 dark:text-white mb-6 flex items-center gap-3 pb-2 border-b border-slate-200 dark:border-slate-700">
+              <span class="w-8 h-8 rounded-lg bg-{l.color}-100 dark:bg-{l.color}-900/30 flex items-center justify-center text-{l.color}-600 dark:text-{l.color}-400 text-xl" aria-hidden="true">{l.icon}</span>
+              {l.name}
+              <span class="ml-auto px-3 py-1 rounded-full text-sm font-medium bg-{l.color}-100 dark:bg-{l.color}-900/30 text-{l.color}-700 dark:text-{l.color}-300">{l.topics.length} topics</span>
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {l.topics.map((topic, topicIndex) => (
+                <article key={topic.id} class="group relative bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-primary-300 dark:hover:border-primary-700 transition-all duration-300 hover:shadow-lg hover:-translate-y-1 overflow-hidden animate-slide-up" style={`animation-delay: ${(levelIndex * 100) + (topicIndex * 30)}ms`}>
+                  <div class="p-5">
+                    <div class="flex items-start gap-3">
+                      <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center text-primary-600 dark:text-primary-400 font-bold" aria-hidden="true">
+                        {topicIndex + 1}
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <h3 class="font-medium text-slate-900 dark:text-white group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors text-sm">{topic.title}</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">{topic.description}</p>
+                        <div class="flex items-center gap-2 mt-2 text-xs text-slate-500 dark:text-slate-400">
+                          <span class="flex items-center gap-1">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                            {topic.estimatedTime}
+                          </span>
+                          <span class="px-1.5 py-0.5 rounded text-xs bg-{topic.difficulty === 'easy' ? 'emerald' : topic.difficulty === 'medium' ? 'amber' : 'red'}-100 dark:bg-{topic.difficulty === 'easy' ? 'emerald' : topic.difficulty === 'medium' ? 'amber' : 'red'}-900/30 text-{topic.difficulty === 'easy' ? 'emerald' : topic.difficulty === 'medium' ? 'amber' : 'red'}-700 dark:text-{topic.difficulty === 'easy' ? 'emerald' : topic.difficulty === 'medium' ? 'amber' : 'red'}-300">{topic.difficulty[0].toUpperCase()}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="p-4 bg-slate-50 dark:bg-slate-900/50 border-t border-slate-200 dark:border-slate-700">
+                    <a href={`${BASE}/tutorial/${topic.slug}`} class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-primary-600 text-white font-medium rounded-lg hover:bg-primary-700 transition-colors text-sm">
+                      Start
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                    </a>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        ))
+      )}
+    </div>
+
+    <!-- Navigation -->
+    {selectedLevel && (
+      <div class="mt-12 pt-8 border-t border-slate-200 dark:border-slate-700 animate-fade-in">
+        <div class="flex items-center justify-between">
+          <a href={`${BASE}/curriculum`} class="text-primary-600 dark:text-primary-400 font-medium hover:underline flex items-center gap-1">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
+            Back to All Levels
+          </a>
+          {(() => {
+            const currentIndex = curriculum.findIndex(l => l.id === selectedLevel.id);
+            const nextLevel = curriculum[currentIndex + 1];
+            if (nextLevel) {
+              return (
+                <a href={`${BASE}/curriculum?level=${nextLevel.id}`} class="text-primary-600 dark:text-primary-400 font-medium hover:underline flex items-center gap-1">
+                  Next: {levelNames[nextLevel.id] || nextLevel.name}
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                </a>
+              );
+            }
+            return null;
+          })()}
+        </div>
+      </div>
+    )}
+  </div>
+
+  <script is:inline>
+    // Client-side filtering for curriculum page
+    document.addEventListener('DOMContentLoaded', () => {
+      const filterButtons = document.querySelectorAll('#level-filters a[data-filter]');
+      const levelSections = document.querySelectorAll('.level-section');
+      const singleLevelSection = document.querySelector('.level-section:not([data-level])'); // Single level view
+      
+      // Function to show/hide sections based on filter
+      function applyFilter(filter) {
+        if (filter === 'all') {
+          levelSections.forEach(section => {
+            section.style.display = '';
+            section.style.animation = 'slideUp 0.3s ease-out';
+          });
+          if (singleLevelSection) singleLevelSection.style.display = 'none';
+        } else {
+          levelSections.forEach(section => {
+            if (section.dataset.level === filter) {
+              section.style.display = '';
+              section.style.animation = 'slideUp 0.3s ease-out';
+            } else {
+              section.style.display = 'none';
+            }
+          });
+          if (singleLevelSection) singleLevelSection.style.display = 'none';
+        }
+      }
+
+      // Initial filter from URL
+      const urlParams = new URLSearchParams(window.location.search);
+      const currentFilter = urlParams.get('level') || 'all';
+      applyFilter(currentFilter);
+
+      // Update active state
+      function updateActiveButton(filter) {
+        document.querySelectorAll('#level-filters a[data-filter]').forEach(btn => {
+          if (btn.dataset.filter === filter) {
+            btn.classList.add('bg-primary-600', 'text-white', 'shadow-lg', 'shadow-primary-600/25');
+            btn.classList.remove('bg-white', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300', 'border', 'border-slate-200', 'dark:border-slate-700');
+            btn.setAttribute('aria-selected', 'true');
+          } else {
+            btn.classList.remove('bg-primary-600', 'text-white', 'shadow-lg', 'shadow-primary-600/25');
+            btn.classList.add('bg-white', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300', 'border', 'border-slate-200', 'dark:border-slate-700');
+            btn.setAttribute('aria-selected', 'false');
+          }
+        });
+      }
+
+      updateActiveButton(currentFilter);
+
+      // Handle filter clicks
+      filterButtons.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          const filter = btn.dataset.filter;
+          const newUrl = filter === 'all' ? '/curriculum' : `/curriculum?level=${filter}`;
+          window.history.pushState({}, '', newUrl);
+          applyFilter(filter);
+          updateActiveButton(filter);
+        });
+      });
+
+      // Handle browser back/forward
+      window.addEventListener('popstate', () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const filter = urlParams.get('level') || 'all';
+        applyFilter(filter);
+        updateActiveButton(filter);
+      });
+    });
+  </script>

@@ -1,0 +1,108 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { curriculum } from '../data/curriculum';
+
+const BASE = '/basis-tutorials';
+---
+
+<Layout title="Hands-on Labs | BASIS Tutorials" description="Practice SAP BASIS skills in real sandbox environments. Step-by-step guided exercises with validation.">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12">
+    <!-- Header -->
+    <div class="mb-12 animate-fade-in">
+      <nav class="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400 mb-4" aria-label="Breadcrumb">
+        <a href={`${BASE}/`} class="hover:text-primary-600 dark:hover:text-primary-400">Home</a>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+        <span class="text-slate-900 dark:text-white font-medium">Labs</span>
+      </nav>
+      <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mb-2">Hands-on Labs</h1>
+      <p class="text-slate-600 dark:text-slate-400 text-lg max-w-2xl">
+        Practice real SAP BASIS tasks in guided sandbox environments. Each lab includes step-by-step instructions, validation checks, and troubleshooting scenarios.
+      </p>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12 animate-slide-up">
+      {[
+        { label: 'Available Labs', value: curriculum.flatMap(l => l.topics.filter(t => t.labId)).length },
+        { label: 'Beginner', value: curriculum.flatMap(l => l.topics.filter(t => t.labId && t.difficulty === 'easy')).length },
+        { label: 'Intermediate', value: curriculum.flatMap(l => l.topics.filter(t => t.labId && t.difficulty === 'medium')).length },
+        { label: 'Advanced', value: curriculum.flatMap(l => l.topics.filter(t => t.labId && t.difficulty === 'hard')).length },
+      ].map((stat, i) => (
+        <div key={stat.label} class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-6 animate-slide-up" style={`animation-delay: ${i * 50}ms`}>
+          <div class="text-3xl font-bold text-primary-600 dark:text-primary-400">{stat.value}</div>
+          <div class="text-sm text-slate-500 dark:text-slate-400 mt-1">{stat.label}</div>
+        </div>
+      ))}
+    </div>
+
+    <!-- Labs by Level -->
+    <div class="space-y-12">
+      {curriculum.map((level, levelIndex) => {
+        const labs = level.topics.filter(t => t.labId);
+        if (labs.length === 0) return null;
+        return (
+          <section class="animate-slide-up" style={`animation-delay: ${levelIndex * 100}ms`} aria-labelledby={`labs-${level.id}`}>
+            <h2 id={`labs-${level.id}`} class="text-2xl font-bold text-slate-900 dark:text-white mb-6 flex items-center gap-3 pb-2 border-b border-slate-200 dark:border-slate-700">
+              <span class="w-8 h-8 rounded-lg bg-{level.color}-100 dark:bg-{level.color}-900/30 flex items-center justify-center text-{level.color}-600 dark:text-{level.color}-400 text-xl" aria-hidden="true">{level.icon}</span>
+              {level.name} Labs
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {labs.map((topic, topicIndex) => (
+                <article key={topic.id} class="group relative bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-emerald-300 dark:hover:border-emerald-700 transition-all duration-300 hover:shadow-lg hover:-translate-y-1 overflow-hidden animate-slide-up" style={`animation-delay: ${topicIndex * 50}ms`}>
+                  <div class="p-6">
+                    <div class="flex items-start gap-4">
+                      <div class="flex-shrink-0 w-12 h-12 rounded-xl bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 text-xl font-bold" aria-hidden="true">
+                        {topicIndex + 1}
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <h3 class="font-semibold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">{topic.title}</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-400 mt-2 line-clamp-2">{topic.description}</p>
+                        <div class="flex flex-wrap items-center gap-3 mt-3 text-xs text-slate-500 dark:text-slate-400">
+                          <span class="flex items-center gap-1">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                            {topic.estimatedTime}
+                          </span>
+                          <span class="px-2 py-0.5 rounded text-xs bg-{topic.difficulty === 'easy' ? 'emerald' : topic.difficulty === 'medium' ? 'amber' : 'red'}-100 dark:bg-{topic.difficulty === 'easy' ? 'emerald' : topic.difficulty === 'medium' ? 'amber' : 'red'}-900/30 text-{topic.difficulty === 'easy' ? 'emerald' : topic.difficulty === 'medium' ? 'amber' : 'red'}-700 dark:text-{topic.difficulty === 'easy' ? 'emerald' : topic.difficulty === 'medium' ? 'amber' : 'red'}-300 capitalize">{topic.difficulty}</span>
+                          <span class="flex items-center gap-1 px-2 py-0.5 rounded text-xs bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" /></svg>
+                            Sandbox
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="p-4 bg-slate-50 dark:bg-slate-900/50 border-t border-slate-200 dark:border-slate-700">
+                    <a href={`${BASE}/lab/${topic.labId}`} class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 bg-emerald-600 text-white font-medium rounded-lg hover:bg-emerald-700 transition-colors">
+                      Start Lab
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                    </a>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        );
+      })}
+    </div>
+
+    <!-- Lab Environment Info -->
+    <section class="mt-16 animate-fade-in">
+      <div class="bg-gradient-to-r from-emerald-600 to-emerald-700 rounded-2xl p-8 text-white">
+        <div class="max-w-3xl">
+          <h2 class="text-2xl font-bold mb-4 flex items-center gap-2">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+            Lab Environment
+          </h2>
+          <p class="text-emerald-100 mb-6">All labs run in pre-configured SAP sandbox environments. No local installation required.</p>
+          <ul class="space-y-2 text-emerald-100" role="list">
+            <li class="flex items-center gap-2"><svg class="w-5 h-5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg> SAP S/4HANA 2023 systems available</li>
+            <li class="flex items-center gap-2"><svg class="w-5 h-5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg> HANA database with sample data</li>
+            <li class="flex items-center gap-2"><svg class="w-5 h-5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg> Pre-configured clients & users</li>
+            <li class="flex items-center gap-2"><svg class="w-5 h-5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg> Reset to clean state anytime</li>
+            <li class="flex items-center gap-2"><svg class="w-5 h-5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg> Accessible via browser (HTML5 GUI)</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+</Layout>

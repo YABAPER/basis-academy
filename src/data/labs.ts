@@ -1,0 +1,517 @@
+export interface LabData {
+  id: string;
+  title: string;
+  description: string;
+  estimatedTime: string;
+  difficulty: 'easy' | 'medium' | 'hard';
+  objectives: string[];
+  prerequisites: string[];
+  environment: 'local' | 'sandbox' | 'cloud';
+  steps: Array<{
+    title: string;
+    description: string;
+    commands?: string[];
+    expectedOutput?: string;
+    validation?: string;
+  }>;
+  troubleshooting?: Array<{ issue: string; solution: string }>;
+}
+
+export const labs: Record<string, LabData> = {
+  'lab-environment-setup': {
+    id: 'lab-environment-setup',
+    title: 'Set Up Your BASIS Learning Environment',
+    description: 'Configure a local or cloud-based SAP sandbox for hands-on practice',
+    estimatedTime: '1-2 hours',
+    difficulty: 'easy',
+    objectives: [
+      'Access SAP Cloud Appliance Library (CAL)',
+      'Deploy a developer edition system',
+      'Configure SAP GUI connection',
+      'Verify system accessibility',
+    ],
+    prerequisites: [],
+    environment: 'cloud',
+    steps: [
+      {
+        title: 'Register for SAP CAL',
+        description: 'Create an account on SAP Cloud Appliance Library to access pre-configured SAP systems',
+        commands: [
+          '# Visit https://cal.sap.com/',
+          '# Click "Register" and use your SAP ID',
+          '# Verify email and complete profile',
+        ],
+        expectedOutput: 'SAP CAL dashboard with available solutions',
+        validation: 'Verify you can log in to cal.sap.com and see "My Solutions"',
+      },
+      {
+        title: 'Deploy SAP S/4HANA Developer Edition',
+        description: 'Launch a pre-configured S/4HANA 2023 system on your preferred cloud provider',
+        commands: [
+          '# In CAL, search for "S/4HANA 2023 Developer Edition"',
+          '# Select cloud provider (AWS, Azure, GCP)',
+          '# Choose instance size (t3.xlarge recommended)',
+          '# Click "Create Instance"',
+          '# Wait 30-45 minutes for deployment',
+        ],
+        expectedOutput: 'Instance status shows "Running" with connection details',
+        validation: 'Note down the public IP, instance ID, and credentials',
+      },
+      {
+        title: 'Install and Configure SAP GUI',
+        description: 'Set up SAP GUI for Windows/Java/HTML to connect to your sandbox',
+        commands: [
+          '# Download SAP GUI from SAP Support Portal',
+          '# Run installer (SAPGUI_770_PL12_WIN32.exe)',
+          '# Create new connection entry:',
+          '#   Name: S4HANA-Sandbox',
+          '#   App Server: <public-ip>',
+          '#   Instance: 00',
+          '#   System ID: S4H',
+          '# Test connection with user: DEVELOPER / password from CAL',
+        ],
+        expectedOutput: 'SAP Easy Access screen loads successfully',
+        validation: 'Verify you can log in and see the SAP menu',
+      },
+      {
+        title: 'Verify System Health',
+        description: 'Run basic checks to ensure your sandbox is ready for learning',
+        commands: [
+          'Transaction: SM50',
+          '# Verify all work processes show "Waiting"',
+          'Transaction: ST06',
+          '# Check OS resources (CPU, Memory, Disk)',
+          'Transaction: DBACOCKPIT',
+          '# Verify HANA database is online',
+          'Transaction: RZ20',
+          '# Check CCMS alerts - should be green',
+        ],
+        expectedOutput: 'All work processes running, no critical alerts, database online',
+        validation: 'Screenshot SM50 showing all WPs in "Waiting" state',
+      },
+    ],
+    troubleshooting: [
+      { issue: 'Cannot connect via SAP GUI', solution: 'Check security group/firewall allows port 3200, 3300, 3600, 3900. Verify SAP GUI version compatibility.' },
+      { instance: 'Instance stuck in "Pending"', solution: 'CAL deployments can take 45+ minutes. Check cloud provider console for errors. Try terminating and redeploying.' },
+      { issue: 'DEVELOPER user password not working', solution: 'Check CAL instance details for auto-generated password. Some images require password reset via OS level.' },
+    ],
+  },
+  'lab-system-architecture': {
+    id: 'lab-system-architecture',
+    title: 'Explore SAP System Architecture',
+    description: 'Identify and understand the components of an SAP system landscape',
+    estimatedTime: '2-3 hours',
+    difficulty: 'easy',
+    objectives: [
+      'Identify central services and dialog instances',
+      'Analyze work process distribution',
+      'Examine memory configuration',
+      'Trace RFC connections',
+    ],
+    prerequisites: ['l1-01'],
+    environment: 'sandbox',
+    steps: [
+      {
+        title: 'Analyze Instance Configuration',
+        description: 'Examine the system landscape and instance types',
+        commands: [
+          'Transaction: SM51',
+          '# List all instances in the system',
+          'Transaction: RZ04',
+          '# Review operation modes and work process distribution',
+          'Transaction: RZ11',
+          '# Display profile parameters for rdisp/wp_no_*',
+        ],
+        expectedOutput: 'List of instances with types (Central Services, Dialog, etc.) and WP counts',
+        validation: 'Document your system\'s instance architecture',
+      },
+      {
+        title: 'Examine Work Process Details',
+        description: 'Deep dive into work process types and their roles',
+        commands: [
+          'Transaction: SM50',
+          '# Observe work process types: DIA, BTC, UPD, ENQ, SPO, MSG',
+          'Transaction: SM66',
+          '# Global work process overview across instances',
+          '# Double-click a DIA process to see current user/report',
+        ],
+        expectedOutput: 'Understanding of each WP type and current utilization',
+        validation: 'Explain the purpose of each work process type',
+      },
+      {
+        title: 'Memory Configuration Analysis',
+        description: 'Review and understand memory areas in SAP',
+        commands: [
+          'Transaction: ST02',
+          '# Review: Paging, Roll, Extended, Heap memory',
+          'Transaction: RZ11',
+          '# Check: abap/heap_area_dia, abap/heap_area_nondia',
+          '# Check: em/initial_size_MB, em/blocksize_kB',
+        ],
+        expectedOutput: 'Memory configuration values and current utilization',
+        validation: 'Identify if any memory areas are near capacity',
+      },
+    ],
+    troubleshooting: [
+      { issue: 'SM51 shows only one instance', solution: 'This is expected for a single-instance sandbox. In production landscapes, you would see multiple dialog instances and central services.' },
+      { issue: 'Work processes show "Stopped"', solution: 'Check if instance is fully started. Use SAP MMC or startsap command. Review developer traces in ST11 for errors.' },
+    ],
+  },
+  'lab-client-admin': {
+    id: 'lab-client-admin',
+    title: 'Client Administration Practice',
+    description: 'Perform client copy, export, and import operations',
+    estimatedTime: '2-3 hours',
+    difficulty: 'easy',
+    objectives: [
+      'Execute local client copy (SCCL)',
+      'Perform remote client copy (SCC9)',
+      'Export client data (SCC8)',
+      'Import client data (SCC7)',
+    ],
+    prerequisites: ['l1-02', 'l1-03'],
+    environment: 'sandbox',
+    steps: [
+      {
+        title: 'Local Client Copy',
+        description: 'Copy client 000 to a new test client using SCCL',
+        commands: [
+          'Transaction: SCCL',
+          '# Source Client: 000',
+          '# Target Client: 800',
+          '# Profile: SAP_ALL (complete copy)',
+          '# Schedule in background',
+          '# Monitor with SM37',
+        ],
+        expectedOutput: 'Client 800 created successfully with log showing "Client copy completed"',
+        validation: 'Log in to client 800 and verify data exists',
+      },
+      {
+        title: 'Remote Client Copy',
+        description: 'Copy client between systems using SCC9 (requires two systems)',
+        commands: [
+          'Transaction: SCC9',
+          '# Define RFC destination to target system (SM59)',
+          '# Source Client: 000 (source system)',
+          '# Target Client: 800 (target system)',
+          '# Select profiles: SAP_USER, SAP_CUST',
+          '# Execute and monitor',
+        ],
+        expectedOutput: 'Remote client copy scheduled and completed',
+        validation: 'Verify target client has expected user/customizing data',
+      },
+      {
+        title: 'Client Export/Import',
+        description: 'Export client to file and import on another system',
+        commands: [
+          'Transaction: SCC8',
+          '# Client: 800',
+          '# Profile: SAP_ALL',
+          '# Export to: /usr/sap/trans/client800_export',
+          '# Monitor job in SM37',
+          'Transaction: SCC7',
+          '# Import from file on target system',
+        ],
+        expectedOutput: 'Export file created and successfully imported',
+        validation: 'Compare table counts between source and target client',
+      },
+    ],
+    troubleshooting: [
+      { issue: 'Client copy fails with "Client already exists"', solution: 'Delete target client first using SCC5 or use a different client number.' },
+      { issue: 'Remote copy RFC connection fails', solution: 'Verify RFC destination in SM59. Test connection. Check gateway and message server connectivity.' },
+      { issue: 'Export takes very long', solution: 'Use profile SAP_USER + SAP_CUST instead of SAP_ALL for faster export. Ensure sufficient disk space in /usr/sap/trans.' },
+    ],
+  },
+  'lab-user-admin': {
+    id: 'lab-user-admin',
+    title: 'User Administration Hands-on',
+    description: 'Create users, assign roles, and troubleshoot authorization issues',
+    estimatedTime: '2-3 hours',
+    difficulty: 'easy',
+    objectives: [
+      'Create dialog and background users',
+      'Assign roles using PFCG',
+      'Create composite and derived roles',
+      'Trace authorization failures',
+    ],
+    prerequisites: ['l1-03'],
+    environment: 'sandbox',
+    steps: [
+      {
+        title: 'Create User Types',
+        description: 'Create different user types for various purposes',
+        commands: [
+          'Transaction: SU01',
+          '# Create Dialog user: TEST_DIALOG',
+          '#   Type: Dialog',
+          '#   Password: InitialPass123',
+          '#   Roles: SAP_USER',
+          '# Create Background user: TEST_BATCH',
+          '#   Type: System',
+          '#   No password needed',
+          '# Create Communication user: TEST_RFC',
+          '#   Type: Communication',
+          '#   Password: RfcPass123',
+        ],
+        expectedOutput: 'Three users created with correct types and initial roles',
+        validation: 'Test login with TEST_DIALOG. Verify TEST_BATCH cannot log in dialog.',
+      },
+      {
+        title: 'Role Management with PFCG',
+        description: 'Create and assign custom roles',
+        commands: [
+          'Transaction: PFCG',
+          '# Create role: Z_BASIS_TRAINING',
+          '# Description: Training role for BASIS exercises',
+          '# Authorizations: Add S_TCODE with TCD: SU01, SM50, SM37, ST03',
+          '# Generate profile',
+          '# Assign to TEST_DIALOG user',
+          '# Test: Login as TEST_DIALOG, verify access to transactions',
+        ],
+        expectedOutput: 'Role created, profile generated, assigned to user, access verified',
+        validation: 'Confirm TEST_DIALOG can access SU01 but not PFCG',
+      },
+      {
+        title: 'Authorization Trace',
+        description: 'Diagnose missing authorizations using ST01',
+        commands: [
+          'Transaction: ST01',
+          '# Activate: Authorization check trace',
+          '# Login as TEST_DIALOG',
+          '# Attempt to access PFCG (should fail)',
+          '# Deactivate trace',
+          '# Analyze: Check which auth object failed (S_TCODE)',
+          '# Add missing authorization to role',
+          '# Regenerate profile and test again',
+        ],
+        expectedOutput: 'Identified missing S_TCODE for PFCG, added to role, access granted',
+        validation: 'Document the auth object and value that was missing',
+      },
+    ],
+    troubleshooting: [
+      { issue: 'User cannot log in after role assignment', solution: 'Check if user master record was updated. Use SU01 to verify roles tab shows assigned role. Sometimes requires logoff/logon.' },
+      { issue: 'Authorization trace shows no data', solution: 'Ensure trace was active during the failed action. Check trace filter settings. Use ST01 "Display" to see collected data.' },
+    ],
+  },
+  'lab-operation-modes': {
+    id: 'lab-operation-modes',
+    title: 'Configure Operation Modes',
+    description: 'Set up day/night operation modes with dynamic work process switching',
+    estimatedTime: '2-3 hours',
+    difficulty: 'medium',
+    objectives: [
+      'Define operation modes in RZ04',
+      'Configure work process distribution per mode',
+      'Set up automatic mode switching',
+      'Verify mode transitions',
+    ],
+    prerequisites: ['l1-02', 'l2-01'],
+    environment: 'sandbox',
+    steps: [
+      {
+        title: 'Create Operation Modes',
+        description: 'Define DAY and NIGHT modes with different WP distributions',
+        commands: [
+          'Transaction: RZ04',
+          '# Create mode: DAY_MODE',
+          '#   Description: Daytime operation (08:00-18:00)',
+          '#   Assign instance: <your-instance>',
+          '#   WP Distribution: DIA=6, BTC=2, UPD=1, ENQ=1, SPO=1',
+          '# Create mode: NIGHT_MODE',
+          '#   Description: Nighttime batch processing (18:00-08:00)',
+          '#   WP Distribution: DIA=2, BTC=6, UPD=1, ENQ=1, SPO=1',
+        ],
+        expectedOutput: 'Two operation modes defined with different WP distributions',
+        validation: 'Verify both modes appear in RZ04 with correct instance assignment',
+      },
+      {
+        title: 'Schedule Automatic Switching',
+        description: 'Configure timetable for automatic mode transitions',
+        commands: [
+          'Transaction: RZ04',
+          '# Select DAY_MODE → Timetable',
+          '# Add entry: 08:00, DAY_MODE, Daily',
+          '# Select NIGHT_MODE → Timetable',
+          '# Add entry: 18:00, NIGHT_MODE, Daily',
+          '# Activate timetable for both modes',
+        ],
+        expectedOutput: 'Timetable entries created and activated for daily switching',
+        validation: 'Check SM50 at different times (or manually switch) to verify WP changes',
+      },
+      {
+        title: 'Manual Mode Switch & Verification',
+        description: 'Test manual switching and verify work process changes',
+        commands: [
+          'Transaction: SM50',
+          '# Note current WP distribution',
+          'Transaction: RZ04',
+          '# Select DAY_MODE → Switch mode manually',
+          'Transaction: SM50',
+          '# Verify DIA increased, BTC decreased',
+          '# Repeat for NIGHT_MODE',
+        ],
+        expectedOutput: 'Work process counts change according to mode definition',
+        validation: 'Screenshot SM50 before and after mode switch showing WP count changes',
+      },
+    ],
+    troubleshooting: [
+      { issue: 'Mode switch fails with "Instance not reachable"', solution: 'Ensure instance is running. Check MS and gateway connectivity. Verify profile parameter rdisp/ms_host.' },
+      { issue: 'WP counts do not change after switch', solution: 'Check if mode is actually active in RZ04. Some changes require instance restart. Review developer trace for "RZ04" messages.' },
+    ],
+  },
+  'lab-background-jobs': {
+    id: 'lab-background-jobs',
+    title: 'Background Job Management',
+    description: 'Create, schedule, and monitor background jobs with variants and job classes',
+    estimatedTime: '2-3 hours',
+    difficulty: 'easy',
+    objectives: [
+      'Create immediate and scheduled jobs',
+      'Use variants for parameterized execution',
+      'Configure job classes and target servers',
+      'Analyze job logs and handle failures',
+    ],
+    prerequisites: ['l1-02'],
+    environment: 'sandbox',
+    steps: [
+      {
+        title: 'Create Immediate Job',
+        description: 'Run a simple report immediately in background',
+        commands: [
+          'Transaction: SM36',
+          '# Job Name: TEST_IMMEDIATE_JOB',
+          '# Step 1: Program: RSBDCSUB (Batch Input Session)',
+          '#   Or: ABAP Program: RSUSR003 (User List)',
+          '#   Variant: (create if needed)',
+          '# Start Condition: Immediate',
+          '# Save and release',
+          'Transaction: SM37',
+          '# Find job, check status: Finished/Completed',
+          '# Display spool/log',
+        ],
+        expectedOutput: 'Job executes successfully, spool shows user list output',
+        validation: 'Verify job status "Finished" in SM37 and review spool content',
+      },
+      {
+        title: 'Create Scheduled Recurring Job',
+        description: 'Set up a daily job with start condition and period',
+        commands: [
+          'Transaction: SM36',
+          '# Job Name: DAILY_SYSTEM_CHECK',
+          '# Step: Program: RSPARAM (Parameter Display)',
+          '# Start Condition: Date/Time',
+          '#   Start: Tomorrow 02:00',
+          '# Periodic: Daily',
+          '#   Repeat every: 1 day',
+          '# Target Server: (leave blank for any)',
+          '# Job Class: A (high priority)',
+          '# Save',
+        ],
+        expectedOutput: 'Scheduled job appears in SM37 with "Released" status and next start time',
+        validation: 'Check SM37 next day - job should show "Finished" with spool',
+      },
+      {
+        title: 'Job Monitoring and Error Handling',
+        description: 'Analyze failed jobs and understand return codes',
+        commands: [
+          'Transaction: SM36',
+          '# Create job with invalid program: Z_INVALID_PROGRAM',
+          '# Release and check SM37',
+          '# Status: Cancelled/Error',
+          '# Click job → Job Log',
+          '# Analyze: Return code 12 (program not found)',
+          'Transaction: SM37',
+          '# Select failed job → Repeat',
+          '# Fix: Change to valid program',
+          '# Release again',
+        ],
+        expectedOutput: 'Failed job diagnosed, corrected, and re-executed successfully',
+        validation: 'Document the error return code and resolution steps',
+      },
+    ],
+    troubleshooting: [
+      { issue: 'Job stuck in "Scheduled" status', solution: 'Check if background work processes are available (SM50). Verify job class has available WPs. Check if start condition is met.' },
+      { issue: 'Job runs but produces no spool', solution: 'Check program generates output. Verify user has spool access. Check SP01 for spool requests under job user.' },
+    ],
+  },
+  'lab-workload-analysis': {
+    id: 'lab-workload-analysis',
+    title: 'Workload Analysis with ST03/ST05',
+    description: 'Analyze system performance using workload and SQL trace tools',
+    estimatedTime: '3-4 hours',
+    difficulty: 'medium',
+    objectives: [
+      'Analyze transaction response times with ST03N',
+      'Identify expensive SQL statements with ST05',
+      'Correlate workload with system resources',
+      'Create performance baseline',
+    ],
+    prerequisites: ['l2-05'],
+    environment: 'sandbox',
+    steps: [
+      {
+        title: 'Workload Analysis (ST03N)',
+        description: 'Examine transaction performance and system utilization',
+        commands: [
+          'Transaction: ST03N',
+          '# Expand: Total → Dialog → Transaction Profile',
+          '# Sort by: Response Time (descending)',
+          '# Identify top 10 expensive transactions',
+          '# Click transaction → Detail Analysis',
+          '# Check: Database time, CPU time, Wait time, Load/Gen time',
+          '# Switch to: Background profile for batch jobs',
+        ],
+        expectedOutput: 'List of top transactions by response time with breakdown',
+        validation: 'Document top 5 transactions and their time distribution',
+      },
+      {
+        title: 'SQL Trace (ST05)',
+        description: 'Trace and analyze SQL statements for a specific transaction',
+        commands: [
+          'Transaction: ST05',
+          '# Activate: SQL Trace',
+          '# Filter: User = YOUR_USER (optional)',
+          '# Execute: Transaction SE16N on table MARA',
+          '# Deactivate: SQL Trace',
+          '# Display Trace: List',
+          '# Analyze: Duration, Rows, Table, Statement',
+          '# Look for: Full table scans, missing indexes, high row counts',
+        ],
+        expectedOutput: 'SQL trace showing SELECT statements with execution details',
+        validation: 'Identify at least one expensive query and explain why',
+      },
+      {
+        title: 'Performance Baseline Creation',
+        description: 'Document current performance metrics for future comparison',
+        commands: [
+          'Transaction: ST03N',
+          '# Export: Workload data to spreadsheet',
+          'Transaction: ST06',
+          '# Record: CPU utilization, Memory usage, Disk I/O',
+          'Transaction: DBACOCKPIT',
+          '# HANA: Record memory allocation, CPU, throughput',
+          '# Create baseline document with:',
+          '#   - Avg dialog response time',
+          '#   - Top 10 transactions',
+          '#   - System resource utilization',
+          '#   - Database metrics',
+        ],
+        expectedOutput: 'Baseline performance document with key metrics',
+        validation: 'Save baseline for comparison after tuning exercises',
+      },
+    ],
+    troubleshooting: [
+      { issue: 'ST05 trace shows no data', solution: 'Ensure trace was activated before executing the transaction. Check filter settings. Trace buffer may have wrapped - increase size in profile.' },
+      { issue: 'ST03N shows no data for recent period', solution: 'Workload data is collected by SAP_COLLECTOR. Verify collector is running (SM50: SAP_COLLECTOR). Data may have 15-30 min delay.' },
+    ],
+  },
+};
+
+export function getLab(labId: string): LabData | undefined {
+  return labs[labId];
+}
+
+export function getLabsByLevel(levelId: string): LabData[] {
+  // This would map to curriculum levels
+  return Object.values(labs);
+}

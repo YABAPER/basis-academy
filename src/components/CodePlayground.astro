@@ -1,0 +1,284 @@
+---
+interface Props {
+  language: 'abap' | 'sql' | 'bash' | 'python' | 'yaml' | 'json';
+  initialCode: string;
+  readonly?: boolean;
+  theme?: 'light' | 'dark';
+  showOutput?: boolean;
+  onRun?: () => void;
+}
+
+const { language, initialCode, readonly = false, theme = 'light', showOutput = false, onRun } = Astro.props;
+const playgroundId = 'playground-' + Math.random().toString(36).slice(2);
+---
+
+<div id={playgroundId} class="code-playground rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-white dark:bg-slate-800" data-language={language} data-theme={theme}>
+  <div class="flex items-center justify-between px-4 py-2 bg-slate-50 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-700">
+    <div class="flex items-center gap-2">
+      <span class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase">{language.toUpperCase()}</span>
+      {showOutput && (
+        <span class="px-2 py-0.5 rounded text-xs bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300">Interactive</span>
+      )}
+    </div>
+    <div class="flex items-center gap-1">
+      {!readonly && showOutput && (
+        <button
+          type="button"
+          class="run-btn px-3 py-1.5 bg-primary-600 text-white text-sm font-medium rounded-lg hover:bg-primary-700 transition-colors flex items-center gap-1.5"
+          aria-label="Run code"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+          Run
+        </button>
+      )}
+      <button
+        type="button"
+        class="copy-btn p-2 text-slate-500 dark:text-slate-400 hover:text-primary-600 dark:hover:text-primary-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
+        aria-label="Copy code"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2" /></svg>
+      </button>
+      <button
+        type="button"
+        class="theme-btn p-2 text-slate-500 dark:text-slate-400 hover:text-primary-600 dark:hover:text-primary-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
+        aria-label="Toggle theme"
+      >
+        <svg class="w-5 h-5 dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
+        <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+      </button>
+      <button
+        type="button"
+        class="expand-btn p-2 text-slate-500 dark:text-slate-400 hover:text-primary-600 dark:hover:text-primary-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
+        aria-label="Expand editor"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" /></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="editor-container relative">
+    <textarea
+      class="editor w-full h-48 p-4 font-mono text-sm resize-none border-none outline-none bg-transparent text-slate-900 dark:text-slate-100"
+      spellcheck="false"
+      aria-label={language + ' code editor'}
+      readonly={readonly}
+      data-language={language}
+    >{initialCode}</textarea>
+    {readonly && (
+      <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+        <span class="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-sm text-slate-500 dark:text-slate-400">Read-only example</span>
+      </div>
+    )}
+  </div>
+
+  {showOutput && (
+    <div class="output-section border-t border-slate-200 dark:border-slate-700">
+      <div class="px-4 py-2 bg-slate-50 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+        <span class="text-xs font-medium text-slate-500 dark:text-slate-400">OUTPUT</span>
+        <button
+          type="button"
+          class="clear-output-btn p-1 text-slate-500 dark:text-slate-400 hover:text-primary-600 dark:hover:text-primary-400 rounded transition-colors"
+          aria-label="Clear output"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <pre class="output p-4 font-mono text-sm bg-slate-900 text-slate-100 overflow-x-auto min-h-[100px] max-h-64 whitespace-pre-wrap"><code class="language-text">Click "Run" to execute...</code></pre>
+    </div>
+  )}
+</div>
+
+<script>
+  // Simple syntax highlighting for common languages
+  const keywords = {
+    abap: ['REPORT', 'DATA', 'SELECT', 'FROM', 'WHERE', 'INTO', 'ENDSELECT', 'WRITE', 'LOOP', 'AT', 'ENDLOOP', 'IF', 'ELSE', 'ENDIF', 'CASE', 'WHEN', 'ENDCASE', 'CLASS', 'METHOD', 'ENDMETHOD', 'ENDCLASS', 'INTERFACE', 'ENDINTERFACE', 'FORM', 'ENDFORM', 'FUNCTION', 'ENDFUNCTION', 'CALL', 'TRANSACTION', 'SUBMIT', 'LEAVE', 'PROGRAM', 'MESSAGE', 'TYPE', 'LIKE', 'VALUE', 'OPTIONAL', 'DEFAULT', 'CHANGING', 'EXPORTING', 'IMPORTING', 'RETURNING', 'RAISING', 'EXCEPTIONS', 'TABLES', 'TYPES', 'CONSTANTS', 'PARAMETERS', 'SELECT-OPTIONS', 'RANGES', 'FIELD-SYMBOLS', 'ASSIGN', 'UNASSIGN', 'CREATE', 'OBJECT', 'FREE', 'REF', 'DATA', 'NEW', 'CAST', 'TRY', 'CATCH', 'CLEANUP', 'ENDTRY', 'THROW', 'ASSERT', 'BREAK-POINT', 'LOG-POINT'],
+    sql: ['SELECT', 'FROM', 'WHERE', 'JOIN', 'INNER', 'LEFT', 'RIGHT', 'OUTER', 'ON', 'GROUP', 'BY', 'HAVING', 'ORDER', 'ASC', 'DESC', 'LIMIT', 'OFFSET', 'INSERT', 'INTO', 'VALUES', 'UPDATE', 'SET', 'DELETE', 'CREATE', 'TABLE', 'INDEX', 'DROP', 'ALTER', 'ADD', 'COLUMN', 'PRIMARY', 'KEY', 'FOREIGN', 'REFERENCES', 'NOT', 'NULL', 'UNIQUE', 'DEFAULT', 'AUTO_INCREMENT', 'INT', 'VARCHAR', 'TEXT', 'DATE', 'TIMESTAMP', 'BOOLEAN', 'AND', 'OR', 'IN', 'LIKE', 'BETWEEN', 'IS', 'NULL', 'EXISTS', 'CASE', 'WHEN', 'THEN', 'ELSE', 'END', 'AS', 'DISTINCT', 'COUNT', 'SUM', 'AVG', 'MIN', 'MAX'],
+    bash: ['cd', 'ls', 'cp', 'mv', 'rm', 'mkdir', 'rmdir', 'chmod', 'chown', 'grep', 'find', 'cat', 'less', 'more', 'head', 'tail', 'echo', 'printf', 'export', 'alias', 'unalias', 'source', 'which', 'whereis', 'man', 'info', 'help', 'history', 'ps', 'kill', 'top', 'htop', 'df', 'du', 'free', 'uptime', 'whoami', 'sudo', 'su', 'ssh', 'scp', 'rsync', 'tar', 'gzip', 'gunzip', 'zip', 'unzip', 'curl', 'wget', 'ping', 'traceroute', 'nslookup', 'dig', 'systemctl', 'service', 'journalctl', 'docker', 'kubectl', 'helm', 'terraform', 'ansible', 'git', 'npm', 'yarn', 'pip', 'python', 'node', 'java', 'mvn', 'gradle'],
+  };
+
+  function highlightCode(code, lang) {
+    const kw = keywords[lang] || [];
+    let highlighted = code
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+
+    kw.forEach(k => {
+      const regex = new RegExp('\\b(' + k + ')\\b', 'gi');
+      highlighted = highlighted.replace(regex, '<span class="keyword">$1</span>');
+    });
+
+    highlighted = highlighted.replace(/"([^"\\]|\\.)*"/g, '<span class="string">$&</span>');
+    highlighted = highlighted.replace(/'([^'\\]|\\.)*'/g, '<span class="string">$&</span>');
+
+    if (lang === 'abap') {
+      highlighted = highlighted.replace(/^\s*\*.*$/gm, '<span class="comment">$&</span>');
+      highlighted = highlighted.replace(/".*$/gm, '<span class="comment">$&</span>');
+    } else if (lang === 'sql') {
+      highlighted = highlighted.replace(/--.*$/gm, '<span class="comment">$&</span>');
+      highlighted = highlighted.replace(/\/\*[\s\S]*?\*\//g, '<span class="comment">$&</span>');
+    } else {
+      highlighted = highlighted.replace(/#.*$/gm, '<span class="comment">$&</span>');
+      highlighted = highlighted.replace(/\/\*[\s\S]*?\*\//g, '<span class="comment">$&</span>');
+    }
+
+    highlighted = highlighted.replace(/\b\d+(\.\d+)?\b/g, '<span class="number">$&</span>');
+
+    return highlighted;
+  }
+
+  // Initialize playgrounds
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.code-playground').forEach(playground => {
+      const editor = playground.querySelector('.editor');
+      const copyBtn = playground.querySelector('.copy-btn');
+      const themeBtn = playground.querySelector('.theme-btn');
+      const expandBtn = playground.querySelector('.expand-btn');
+      const runBtn = playground.querySelector('.run-btn');
+      const clearOutputBtn = playground.querySelector('.clear-output-btn');
+      const output = playground.querySelector('.output code');
+      const language = playground.dataset.language || 'text';
+
+      if (editor && !editor.readOnly) {
+        editor.style.fontFamily = "'JetBrains Mono', 'Fira Code', monospace";
+        editor.style.lineHeight = "1.6";
+        editor.style.tabSize = "2";
+      }
+
+      // Copy functionality
+      copyBtn?.addEventListener('click', async () => {
+        const code = editor.value;
+        await navigator.clipboard.writeText(code);
+        const original = copyBtn.innerHTML;
+        copyBtn.innerHTML = '<svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>';
+        copyBtn.classList.add('text-emerald-500');
+        setTimeout(() => {
+          copyBtn.innerHTML = original;
+          copyBtn.classList.remove('text-emerald-500');
+        }, 2000);
+      });
+
+      // Theme toggle
+      themeBtn?.addEventListener('click', () => {
+        const container = playground.closest('.code-playground');
+        const isDark = container.classList.toggle('dark');
+        themeBtn.querySelector('svg:first-child')?.classList.toggle('hidden', isDark);
+        themeBtn.querySelector('svg:last-child')?.classList.toggle('hidden', !isDark);
+      });
+
+      // Expand editor
+      expandBtn?.addEventListener('click', () => {
+        const editorContainer = playground.querySelector('.editor-container');
+        const isExpanded = editorContainer.classList.toggle('expanded');
+        editorContainer.style.height = isExpanded ? '60vh' : 'auto';
+        editorContainer.style.maxHeight = isExpanded ? 'none' : '300px';
+        expandBtn.innerHTML = isExpanded
+          ? '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>'
+          : '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" /></svg>';
+      });
+
+      // Run code (simulated)
+      runBtn?.addEventListener('click', () => {
+        const code = editor.value;
+        runBtn.disabled = true;
+        runBtn.innerHTML = '<svg class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg> Running...';
+
+        setTimeout(() => {
+          const result = simulateExecution(code, language);
+          output.innerHTML = highlightCode(result, 'text');
+          runBtn.disabled = false;
+          runBtn.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg> Run';
+        }, 800);
+      });
+
+      // Clear output
+      clearOutputBtn?.addEventListener('click', () => {
+        output.innerHTML = '<span class="text-slate-500">Click "Run" to execute...</span>';
+      });
+
+      // Tab key support in editor
+      editor?.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          const start = editor.selectionStart;
+          const end = editor.selectionEnd;
+          editor.value = editor.value.substring(0, start) + '  ' + editor.value.substring(end);
+          editor.selectionStart = editor.selectionEnd = start + 2;
+        }
+      });
+    });
+  });
+
+  function simulateExecution(code, lang) {
+    const simulations = {
+      abap: 'SY-SUBRC = 0\n1 record(s) selected\nCARRID  CONNID  FLDATE      PRICE  CURRENCY\nAA      0017    20240115    450.00 USD\nLH      0400    20240115    320.00 EUR\nSQ      0022    20240115    580.00 SGD\n--- End of selection ---\nTime: 0.012 sec',
+      sql: 'carrid | connid | fldate    | price  | currency\n--------+--------+-----------+--------+----------\nAA      | 0017   | 2024-01-15| 450.00 | USD\nLH      | 0400   | 2024-01-15| 320.00 | EUR\nSQ      | 0022   | 2024-01-15| 580.00 | SGD\n(3 rows)\nTime: 12.45 ms',
+      bash: '$ ./sap_control.sh -function StartSystem\nStarting SAP System: PRD\nInstance 00: Starting... OK\nInstance 01: Starting... OK\nCentral Services: Starting... OK\nSystem PRD started successfully.\nTime: 0:02:15',
+    };
+    return simulations[lang] || 'Executed successfully.\nOutput would appear here based on the ' + lang + ' code provided.';
+  }
+</script>
+
+<style>
+  .code-playground {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  }
+
+  .editor {
+    font-size: 13px;
+    line-height: 1.6;
+    tab-size: 2;
+  }
+
+  .editor:focus {
+    outline: none;
+  }
+
+  .editor-container.expanded {
+    position: fixed;
+    top: 5%;
+    left: 5%;
+    right: 5%;
+    bottom: 5%;
+    z-index: 1000;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  }
+
+  .dark .editor-container.expanded {
+    background: #1e293b;
+  }
+
+  .output {
+    font-size: 12px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+
+  /* Syntax highlighting colors */
+  .keyword { color: #d73a49; font-weight: 600; }
+  .string { color: #032f62; }
+  .comment { color: #6a737d; font-style: italic; }
+  .number { color: #005cc5; }
+
+  .dark .keyword { color: #f97583; }
+  .dark .string { color: #9ecbff; }
+  .dark .comment { color: #8b949e; }
+  .dark .number { color: #79b8ff; }
+
+  .run-btn:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+
+  .animate-spin {
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+</style>

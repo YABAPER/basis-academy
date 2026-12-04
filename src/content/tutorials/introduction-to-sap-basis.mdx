@@ -1,0 +1,189 @@
+---
+title: 'Introduction to SAP BASIS'
+description: 'Understanding SAP system architecture, BASIS role, and career opportunities'
+level: beginner
+order: 1
+estimatedTime: '1-2 hours'
+prerequisites: []
+learningObjectives:
+  - 'Explain SAP system architecture (3-tier)'
+  - 'Describe BASIS consultant responsibilities'
+  - 'Identify career paths and certifications'
+  - 'Set up learning environment'
+tags: ['architecture', 'career', 'fundamentals']
+labId: 'lab-environment-setup'
+quizId: 'quiz-basis-fundamentals'
+lastUpdated: '2024-01-15'
+author: 'BASIS Tutorials Team'
+difficulty: easy
+certification: associate
+---
+
+# Introduction to SAP BASIS
+
+Welcome to your SAP BASIS journey! This tutorial provides the foundation for everything you'll learn. Whether you're completely new to SAP or transitioning from another role, understanding the basics is crucial.
+
+## What is SAP BASIS?
+
+**BASIS** stands for **Business Application Software Integrated Solution**. It's the technical foundation that makes SAP applications run. Think of BASIS as the "operating system" for SAP - it handles everything below the application layer.
+
+### The BASIS Consultant Role
+
+A BASIS consultant is responsible for:
+
+- **System Administration**: Installation, configuration, monitoring
+- **Performance Tuning**: Optimizing response times, throughput
+- **Transport Management**: Moving changes between systems
+- **Security & Authorization**: User management, roles, compliance
+- **High Availability**: Disaster recovery, business continuity
+- **Upgrades & Migrations**: Keeping systems current
+- **Cloud Operations**: BTP, HANA Cloud, hyperscaler management
+
+## SAP System Architecture
+
+SAP follows a **three-tier architecture**:
+
+```
+┌─────────────────────────────────────┐
+│        PRESENTATION LAYER           │
+│  SAP GUI • Fiori • Web Browser      │
+└──────────────┬──────────────────────┘
+               │ HTTP/HTTPS/RFC
+┌──────────────▼──────────────────────┐
+│        APPLICATION LAYER            │
+│  ABAP Stack • Java Stack            │
+│  Dialog • Background • Update WPs   │
+│  Message Server • Enqueue Server    │
+└──────────────┬──────────────────────┘
+               │ SQL/DB Protocol
+┌──────────────▼──────────────────────┐
+│         DATABASE LAYER              │
+│  SAP HANA • Oracle • SQL Server     │
+│  MaxDB • IBM Db2                    │
+└─────────────────────────────────────┘
+```
+
+### Presentation Layer
+- **SAP GUI** (Windows, Java, HTML5)
+- **SAP Fiori** / SAPUI5 applications
+- **Web browsers** for web-based transactions
+- Communicates via HTTP/HTTPS (ICM) or RFC (SAP GUI)
+
+### Application Layer
+The heart of SAP - contains **work processes** that execute ABAP/Java code:
+
+| Work Process | Purpose | Typical Count |
+|--------------|---------|---------------|
+| **DIA** (Dialog) | Interactive user requests | 2-20+ |
+| **BTC** (Background) | Scheduled batch jobs | 1-10 |
+| **UPD** (Update) | Database updates (V1/V2) | 1-5 |
+| **ENQ** (Enqueue) | Lock management | 1-2 |
+| **SPO** (Spool) | Print/output processing | 1-2 |
+| **MSG** (Message) | Inter-instance communication | 1 |
+
+### Database Layer
+- **SAP HANA** (in-memory, recommended for S/4HANA)
+- **Oracle Database** (traditional, still widely used)
+- **Microsoft SQL Server** (common in Azure deployments)
+- **IBM Db2** (legacy, still supported)
+- **SAP MaxDB** (SAP's own database)
+
+## Key Concepts
+
+### Instance & System
+- **Instance**: A group of work processes + memory + dispatcher
+- **System**: One database + one or more instances
+- **SID**: System ID (3 characters, e.g., `PRD`, `DEV`, `QAS`)
+- **Instance Number**: 2-digit number (e.g., `00`, `01`)
+
+### Clients (Mandanten)
+Logical data separation within a single system:
+- **Client 000**: Master client (reference)
+- **Client 001**: Copy of 000 for customizing
+- **Clients 100-999**: Production/test clients
+- Each client has isolated: Users, Master Data, Transaction Data, Customizing
+
+### Transport System
+Changes move through the landscape:
+```
+DEV → QAS → PRD
+  ↘    ↘    ↘
+  Transport Requests (SE01)
+  Import Queue (STMS)
+```
+
+## Career Path & Certifications
+
+### SAP BASIS Certifications
+
+| Certification | Code | Level | Focus |
+|---------------|------|-------|-------|
+| **Associate** | C_TADM_23 | Entry | System Administration (S/4HANA) |
+| **Associate** | C_TADM_21 | Entry | System Administration (S/4HANA 2021) |
+| **Professional** | P_TADM_23 | Advanced | Advanced Administration |
+| **Specialist** | Various | Expert | HANA, Security, Cloud, etc. |
+
+### Career Progression
+
+```
+Junior BASIS Admin (0-2 yrs)
+    ↓
+BASIS Administrator (2-4 yrs)
+    ↓
+Senior BASIS Consultant (4-7 yrs)
+    ↓
+Lead BASIS Architect (7-10 yrs)
+    ↓
+Principal BASIS Architect (10+ yrs)
+```
+
+### Salary Ranges (USD, 2024)
+- **Junior**: $55k - $75k
+- **Mid-level**: $75k - $100k
+- **Senior**: $100k - $135k
+- **Lead/Architect**: $135k - $220k+
+
+## Setting Up Your Learning Environment
+
+### Option 1: SAP Cloud Appliance Library (CAL) - Recommended
+
+1. Visit [cal.sap.com](https://cal.sap.com)
+2. Register with your SAP ID
+3. Search "S/4HANA 2023 Developer Edition"
+4. Choose cloud provider (AWS/Azure/GCP)
+5. Deploy (30-45 minutes)
+5. Connect via SAP GUI
+
+### Option 2: Docker (Advanced)
+
+```bash
+# SAP provides Docker images for HANA Express
+docker run -d --name hana \
+  -p 39013:39013 -p 39017:39017 \
+  -v hana-data:/hana/mounts \
+  store/saplabs/hanaexpress:2.00.052.00
+```
+
+### Option 3: Local Installation (Not Recommended)
+Requires significant resources (64GB+ RAM, multi-core CPU)
+
+## Next Steps
+
+1. **Complete the lab**: [Set Up Your BASIS Learning Environment](/lab/lab-environment-setup)
+2. **Take the quiz**: [BASIS Fundamentals Quiz](/quiz/quiz-basis-fundamentals)
+3. **Continue to**: [SAP System Architecture Deep Dive](/tutorial/sap-system-architecture)
+
+## Summary
+
+- BASIS is the technical foundation of SAP systems
+- Three-tier architecture: Presentation → Application → Database
+- Work processes (DIA, BTC, UPD, ENQ, SPO, MSG) execute the work
+- Clients provide logical data separation
+- Transport system moves changes through landscape
+- Clear career path with certification milestones
+
+## Additional Resources
+
+- [SAP Help Portal - BASIS](https://help.sap.com/docs/BASIS)
+- [SAP Community - BASIS](https://community.sap.com/topics/basis)
+- [SAP Learning Hub](https://learning.sap.com) (subscription required)

@@ -1,0 +1,302 @@
+---
+interface Props {
+  labId: string;
+  title: string;
+  description: string;
+  estimatedTime: string;
+  difficulty: 'easy' | 'medium' | 'hard';
+  objectives: string[];
+  prerequisites: string[];
+  environment: 'local' | 'sandbox' | 'cloud';
+  steps: Array<{
+    title: string;
+    description: string;
+    commands?: string[];
+    expectedOutput?: string;
+    validation?: string;
+  }>;
+  troubleshooting?: Array<{ issue: string; solution: string }>;
+}
+
+const { labId, title, description, estimatedTime, difficulty, objectives, prerequisites, environment, steps, troubleshooting } = Astro.props;
+---
+
+<div id={`lab-${labId}`} class="lab-container bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden" data-lab-id={labId}>
+  <!-- Lab Header -->
+  <div class="lab-header px-6 py-4 bg-gradient-to-r from-emerald-600 to-emerald-700 text-white">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-bold">{title}</h1>
+        <p class="text-emerald-100 mt-1">{description}</p>
+      </div>
+      <div class="flex items-center gap-4 flex-wrap">
+        <span class="px-3 py-1 rounded-full text-xs font-medium bg-white/20 backdrop-blur-sm">{estimatedTime}</span>
+        <span class="px-3 py-1 rounded-full text-xs font-medium bg-{difficulty === 'easy' ? 'emerald' : difficulty === 'medium' ? 'amber' : 'red'}-100/30 text-{difficulty === 'easy' ? 'emerald' : difficulty === 'medium' ? 'amber' : 'red'}-100 capitalize">{difficulty}</span>
+        <span class="px-3 py-1 rounded-full text-xs font-medium bg-white/20 backdrop-blur-sm capitalize">{environment}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lab Sidebar & Content -->
+  <div class="lab-body flex">
+    <!-- Sidebar Navigation -->
+    <aside class="lab-sidebar hidden lg:block w-64 bg-slate-50 dark:bg-slate-900/50 border-r border-slate-200 dark:border-slate-700 p-4 overflow-y-auto max-h-[calc(100vh-200px)]" aria-label="Lab steps">
+      <nav>
+        <h3 class="font-semibold text-slate-900 dark:text-white mb-3 px-2">Steps</h3>
+        <ol class="space-y-1" role="list">
+          {steps.map((step, index) => (
+            <li>
+              <button
+                type="button"
+                class="step-nav w-full text-left px-3 py-2 rounded-lg text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white transition-colors flex items-center gap-2"
+                data-step={index}
+                aria-label={`Go to step ${index + 1}: ${step.title}`}
+              >
+                <span class="flex-shrink-0 w-6 h-6 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center text-xs font-medium text-slate-500 dark:text-slate-400">{index + 1}</span>
+                <span class="truncate">{step.title}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+        {troubleshooting && troubleshooting.length > 0 && (
+          <div class="mt-6 pt-4 border-t border-slate-200 dark:border-slate-700">
+            <h4 class="font-semibold text-slate-900 dark:text-white mb-3 px-2">Troubleshooting</h4>
+            <ul class="space-y-1" role="list">
+              {troubleshooting.map((t, i) => (
+                <li>
+                  <button
+                    type="button"
+                    class="trouble-nav w-full text-left px-3 py-2 rounded-lg text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white transition-colors text-left"
+                    data-trouble={i}
+                  >
+                    <svg class="w-4 h-4 inline mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+                    <span class="truncate">{t.issue}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="lab-content flex-1 p-6 overflow-y-auto" role="main">
+      <!-- Objectives -->
+      <section class="mb-8 animate-fade-in" aria-labelledby="objectives-heading">
+        <h2 id="objectives-heading" class="text-xl font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+          <svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+          Learning Objectives
+        </h2>
+        <ul class="space-y-2" role="list">
+          {objectives.map((obj, i) => (
+            <li class="flex items-start gap-3 p-3 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg border border-emerald-100 dark:border-emerald-800">
+              <span class="flex-shrink-0 w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 text-sm font-bold">{i + 1}</span>
+              <span class="text-slate-700 dark:text-slate-300">{obj}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <!-- Prerequisites -->
+      {prerequisites.length > 0 && (
+        <section class="mb-8 animate-slide-up" aria-labelledby="prereq-heading">
+          <h2 id="prereq-heading" class="text-xl font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+            <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
+            Prerequisites
+          </h2>
+          <div class="flex flex-wrap gap-2">
+            {prerequisites.map(p => (
+              <span class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-sm font-medium">{p}</span>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <!-- Steps -->
+      <section aria-labelledby="steps-heading">
+        <h2 id="steps-heading" class="sr-only">Lab Steps</h2>
+        {steps.map((step, index) => (
+          <article
+            id={`step-${index}`}
+            class="lab-step mb-8 p-6 bg-slate-50 dark:bg-slate-900/30 rounded-xl border border-slate-200 dark:border-slate-700 animate-slide-up"
+            style={`animation-delay: ${index * 50}ms`}
+            data-step-index={index}
+          >
+            <header class="flex items-start gap-4 mb-4">
+              <div class="flex-shrink-0 w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 text-lg font-bold" aria-hidden="true">{index + 1}</div>
+              <div class="flex-1">
+                <h3 class="text-lg font-semibold text-slate-900 dark:text-white">{step.title}</h3>
+                <p class="text-slate-600 dark:text-slate-400 mt-1">{step.description}</p>
+              </div>
+              <button
+                type="button"
+                class="complete-step-btn flex-shrink-0 p-2 text-slate-400 hover:text-emerald-500 rounded-lg hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-colors"
+                data-step={index}
+                aria-label={`Mark step ${index + 1} as complete`}
+              >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+              </button>
+            </header>
+
+            {step.commands && step.commands.length > 0 && (
+              <div class="space-y-3 mb-4">
+                <h4 class="text-sm font-medium text-slate-700 dark:text-slate-300">Commands to Execute</h4>
+                {step.commands.map((cmd, cmdIndex) => (
+                  <div class="relative group" key={cmdIndex}>
+                    <div class="code-block bg-slate-900 rounded-lg overflow-hidden">
+                      <div class="px-3 py-2 bg-slate-800 flex items-center justify-between border-b border-slate-700">
+                        <span class="text-xs text-slate-400 font-mono">bash</span>
+                        <button
+                          type="button"
+                          class="copy-cmd-btn p-1.5 text-slate-400 hover:text-white rounded transition-colors opacity-0 group-hover:opacity-100"
+                          aria-label="Copy command"
+                          data-command={cmd}
+                        >
+                          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2" /></svg>
+                        </button>
+                      </div>
+                      <pre class="p-3 font-mono text-sm text-slate-100 overflow-x-auto"><code class="language-bash">{cmd}</code></pre>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {step.expectedOutput && (
+              <div class="expected-output mb-4 p-4 bg-slate-100 dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700">
+                <h4 class="text-sm font-medium text-slate-700 dark:text-slate-300 mb-2 flex items-center gap-2">
+                  <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
+                  Expected Output
+                </h4>
+                <pre class="font-mono text-sm text-slate-900 dark:text-slate-100 whitespace-pre-wrap bg-white dark:bg-slate-900 p-3 rounded border border-slate-200 dark:border-slate-700 overflow-x-auto">{step.expectedOutput}</pre>
+              </div>
+            )}
+
+            {step.validation && (
+              <div class="validation-check p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-100 dark:border-blue-800">
+                <h4 class="text-sm font-medium text-blue-800 dark:text-blue-200 mb-2 flex items-center gap-2">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                  Validation Check
+                </h4>
+                <p class="text-blue-700 dark:text-blue-300 text-sm">{step.validation}</p>
+                <button
+                  type="button"
+                  class="run-validation mt-2 px-3 py-1.5 text-xs font-medium text-blue-700 dark:text-blue-300 bg-blue-100 dark:bg-blue-900/30 rounded hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors"
+                  data-step={index}
+                >
+                  Run Validation
+                </button>
+              </div>
+            )}
+
+            <div class="step-progress mt-4 pt-4 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id={`step-check-${index}`}
+                  class="w-4 h-4 text-emerald-600 border-slate-300 rounded focus:ring-emerald-500"
+                  aria-label={`Mark step ${index + 1} complete`}
+                />
+                <label for={`step-check-${index}`} class="text-sm text-slate-600 dark:text-slate-400 cursor-pointer">Mark as complete</label>
+              </div>
+              <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                <span>Est. time: {Math.ceil((parseInt(estimatedTime) * 60) / steps.length)} min</span>
+              </div>
+            </div>
+          </article>
+        ))}
+      </section>
+
+      <!-- Completion -->
+      <div class="completion-section mt-10 pt-6 border-t border-slate-200 dark:border-slate-700 text-center animate-fade-in">
+        <div class="max-w-md mx-auto">
+          <svg class="w-16 h-16 mx-auto text-emerald-500 mb-4 hidden completion-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+          <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2">Lab Complete!</h3>
+          <p class="text-slate-600 dark:text-slate-400 mb-6">Great job! You've completed all steps in this lab.</p>
+          <div class="flex flex-col sm:flex-row gap-3 justify-center">
+            <button class="download-cert px-6 py-3 bg-emerald-600 text-white font-medium rounded-lg hover:bg-emerald-700 transition-colors flex items-center justify-center gap-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+              Download Certificate
+            </button>
+            <a href="/labs" class="px-6 py-3 border-2 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 font-medium rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">Back to Labs</a>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Mobile Step Navigation -->
+  <div class="lab-mobile-nav lg:hidden fixed bottom-0 left-0 right-0 bg-white dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 p-4 z-40">
+    <div class="max-w-2xl mx-auto flex items-center justify-between">
+      <button id="prev-step" class="px-4 py-2 text-slate-600 dark:text-slate-400 disabled:opacity-50" disabled>Previous</button>
+      <div class="flex items-center gap-2">
+        <span id="step-indicator" class="text-sm font-medium text-slate-700 dark:text-slate-300">Step 1 of {steps.length}</span>
+        <button id="next-step" class="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700">Next</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/js/lab-client.js"></script>
+
+<style>
+  .lab-step.step-completed {
+    border-color: #10b981;
+    background-color: #f0fdf4;
+  }
+
+  .dark .lab-step.step-completed {
+    background-color: #064e3b;
+    border-color: #10b981;
+  }
+
+  .step-nav {
+    border-left: 3px solid transparent;
+    padding-left: 12px;
+    margin-left: -3px;
+  }
+
+  .step-nav.active {
+    background-color: #f0f7ff;
+    color: #0c8ce9;
+    border-left-color: #0c8ce9;
+  }
+
+  .dark .step-nav.active {
+    background-color: #0a3f6a;
+    color: #36a3ff;
+  }
+
+  .code-block {
+    position: relative;
+  }
+
+  .copy-cmd-btn {
+    transition: opacity 0.2s;
+  }
+
+  .validation-check button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  @media (max-width: 1023px) {
+    .lab-sidebar {
+      display: none !important;
+    }
+    .lab-mobile-nav {
+      display: block !important;
+    }
+    .lab-content {
+      padding-bottom: 100px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-slide-up,
+    .animate-fade-in {
+      animation: none;
+    }
+  }
+</style>
