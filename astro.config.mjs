@@ -4,8 +4,8 @@ import mdx from '@astrojs/mdx';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://yourusername.github.io',
-  base: '/basis-tutorials',
+  site: 'https://yabaper.github.io',
+  base: '/basis-academy',
   output: 'static',
   integrations: [
     tailwind(),
