@@ -3,7 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import { curriculum, getTopicsByLevel, CurriculumTopic } from '../data/curriculum';
 import { url } from 'astro:helpers';
 
-const BASE = '/basis-tutorials';
+const BASE = '/basis-academy';
 const level = Astro.url.searchParams.get('level') || 'all';
 const selectedLevel = level !== 'all' ? curriculum.find(l => l.id === level) : null;
 const allTopics = curriculum.flatMap(l => l.topics.map(t => ({ ...t, levelId: l.id, levelName: l.name })));

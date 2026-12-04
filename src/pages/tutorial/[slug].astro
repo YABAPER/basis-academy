@@ -3,7 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 import { getTopicBySlug, curriculum, CurriculumTopic } from '../../data/curriculum';
 import { url } from 'astro:helpers';
 
-const BASE = '/basis-tutorials';
+const BASE = '/basis-academy';
 
 export async function getStaticPaths() {
   const paths = curriculum.flatMap(level => level.topics.map(topic => ({

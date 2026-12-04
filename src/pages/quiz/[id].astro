@@ -17,7 +17,7 @@ if (!quiz) {
   throw new Error(`Quiz not found: ${quizId}`);
 }
 
-const BASE = '/basis-tutorials';
+const BASE = '/basis-academy';
 const canonicalURL = new URL(`/quiz/${quizId}`, Astro.site).toString();
 ---
 
